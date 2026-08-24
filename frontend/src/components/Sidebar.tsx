@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../store/auth';
 import { useTenant } from '../lib/useTenant';
@@ -72,11 +71,9 @@ const GROUPS: NavGroup[] = [
 export default function Sidebar({
   collapsed,
   onNavigate,
-  headerAction,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
-  headerAction?: ReactNode;
 }) {
   const hasRole = useAuth((s) => s.hasRole);
   const session = useAuth((s) => s.session);
@@ -87,40 +84,46 @@ export default function Sidebar({
 
   return (
     <div className="flex h-full flex-col">
-      {/* Brand + collapse/close action */}
-      <div className={`flex items-center gap-2 px-3 py-4 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+      {/* Brand — 64px to align with the app header. */}
+      <div
+        className={`flex h-16 flex-shrink-0 items-center gap-2.5 border-b border-sidebar-border px-[18px] ${
+          collapsed ? 'justify-center' : ''
+        }`}
+      >
         <NavLink to="/" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5">
           {tenant.data?.hasLogo ? (
             <AuthImage
               url="/api/tenant/logo"
               alt={tenant.data.name}
               refreshKey={tenant.dataUpdatedAt}
-              className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-md shadow-indigo-500/25"
+              className="h-[34px] w-[34px] shrink-0 rounded-[9px] object-cover"
             />
           ) : (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25">
+            <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] bg-primary text-primary-foreground">
               <Icon name="book" size={18} />
             </span>
           )}
           {!collapsed && (
-            <span className="font-display truncate text-[15px] font-semibold tracking-tight text-slate-800 dark:text-slate-100">
-              {tenant.data?.name ?? 'Reading Library'}
+            <span className="min-w-0 leading-[1.1]">
+              <span className="font-display block truncate text-[17px] font-semibold tracking-tight text-foreground">
+                {tenant.data?.name ?? 'Reading Library'}
+              </span>
+              <span className="block truncate text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                Reading Room
+              </span>
             </span>
           )}
         </NavLink>
-        {!collapsed && headerAction}
       </div>
 
-      {collapsed && headerAction && <div className="mb-1 flex justify-center">{headerAction}</div>}
-
       {/* Nav */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2 [scrollbar-width:thin]">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-3.5 [scrollbar-width:thin]">
         {groups.map((group, gi) => (
-          <div key={group.label} className={gi > 0 ? 'pt-3' : ''}>
+          <div key={group.label} className="flex flex-col gap-0.5">
             {collapsed ? (
-              gi > 0 && <div className="mx-2 mb-2 h-px bg-slate-200/70 dark:bg-white/10" />
+              gi > 0 && <div className="mx-2 mb-1.5 h-px bg-sidebar-border" />
             ) : (
-              <p className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">
                 {group.label}
               </p>
             )}
@@ -144,7 +147,7 @@ export default function Sidebar({
       </nav>
 
       {/* Profile */}
-      <div className="border-t border-white/40 p-3 dark:border-white/10">
+      <div className="flex-shrink-0 border-t border-sidebar-border p-3">
         <ProfileMenu collapsed={collapsed} />
       </div>
     </div>

@@ -299,6 +299,9 @@ export interface Subscription {
   status: string;
   price: number;
   refundAmount: number | null;
+  // Read-only allocation labels resolved server-side (null if the seat/room no longer resolves).
+  roomName: string | null;
+  seatNumber: string | null;
 }
 
 // Per-seat occupancy for the room seat map (GET /api/allocations/occupancy).
@@ -338,6 +341,8 @@ export interface MemberDetail {
   statusLabel: string;
   planName: string | null;
   subscriptionEndDate: string | null;
+  // Friendly "Room-Seat" label for the member's active subscription (e.g. "Hall A-12"); null unless CURRENT.
+  currentSeat: string | null;
 }
 
 // Proper admin-facing names for the raw Subscription.status enum.
@@ -412,4 +417,83 @@ export interface Plan {
   lateFeePerDay: number;
   discountPercent: number;
   active: boolean;
+}
+
+// --- Money position (GET /api/members/{id}/account) -------------------------
+// `outstanding` and `refundable` are the amounts the desk should default to when
+// collecting or refunding; they are payment-aware, so we never offer to refund
+// money the member never handed over.
+export interface SubscriptionAccount {
+  subscriptionId: string;
+  planName: string;
+  status: string;
+  startDate: string;
+  endDate: string;
+  cancelledOn: string | null;
+  durationDays: number;
+  daysUsed: number;
+  price: number;
+  joiningFee: number;
+  securityDeposit: number;
+  consumed: number;
+  owed: number;
+  paid: number;
+  refunded: number;
+  net: number;
+  outstanding: number;
+  refundable: number;
+}
+
+export interface MemberAccount {
+  memberId: string;
+  totalPaid: number;
+  totalRefunded: number;
+  netCollected: number;
+  totalOwed: number;
+  outstanding: number;
+  refundable: number;
+  paymentCount: number;
+  subscriptions: SubscriptionAccount[];
+}
+
+// --- Seat occupancy history -------------------------------------------------
+export interface AllocationPeriod {
+  allocationId: string;
+  subscriptionId: string;
+  memberId: string;
+  memberName: string | null;
+  membershipId: string | null;
+  seatId: string;
+  seatNumber: string | null;
+  roomId: string;
+  roomName: string | null;
+  shiftId: string;
+  shiftName: string | null;
+  allocatedAt: string;
+  releasedAt: string | null;
+  current: boolean;
+}
+
+export interface SeatStint {
+  memberId: string;
+  memberName: string | null;
+  membershipId: string | null;
+  subscriptionId: string;
+  shiftName: string | null;
+  from: string;
+  to: string | null;
+  current: boolean;
+  days: number;
+  revenue: number;
+}
+
+export interface SeatLedger {
+  seatId: string;
+  seatNumber: string | null;
+  roomName: string | null;
+  stintCount: number;
+  distinctMembers: number;
+  occupiedDays: number;
+  totalRevenue: number;
+  stints: SeatStint[];
 }
