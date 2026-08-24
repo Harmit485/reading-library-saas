@@ -1,0 +1,65 @@
+// Root build. Applies common configuration to every subproject.
+// Individual modules only declare *their own* dependencies and the sibling
+// modules they are allowed to depend on — that dependency list is the
+// enforced module boundary.
+
+plugins {
+    id 'java-library'
+    alias(libs.plugins.spring.dep.mgmt) apply false
+    alias(libs.plugins.spotless) apply false
+}
+
+allprojects {
+    group = 'com.libraryapp'
+    version = '0.1.0-SNAPSHOT'
+}
+
+subprojects {
+    // java-library (superset of java) gives us the `api`/`implementation`
+    // separation the module boundaries rely on.
+    apply plugin: 'java-library'
+    apply plugin: 'io.spring.dependency-management'
+    apply plugin: 'com.diffplug.spotless'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    // Uniform formatting across every module, enforced by `./gradlew check`
+    // (spotlessCheck is wired into `check` by the plugin itself) — run
+    // `./gradlew spotlessApply` to fix violations locally.
+    spotless {
+        java {
+            googleJavaFormat()
+            importOrder()
+            removeUnusedImports()
+            trimTrailingWhitespace()
+            endWithNewline()
+            target 'src/*/java/**/*.java'
+        }
+    }
+
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.boot:spring-boot-dependencies:${libs.versions.springBoot.get()}"
+            mavenBom "org.springframework.cloud:spring-cloud-dependencies:${libs.versions.springCloud.get()}"
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    // Emit method parameter names so Spring MVC can bind @PathVariable/@RequestParam
+    // in shared library modules too (the Spring Boot plugin does this only for the
+    // service modules that apply it).
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs.add('-parameters')
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+}

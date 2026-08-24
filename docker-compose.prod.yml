@@ -1,0 +1,154 @@
+# Production single-VM stack: datastores + event bus + all four services + Caddy.
+# One command brings the whole app up:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# The base docker-compose.yml provides mongo/redis/redpanda/minio; this overlay
+# adds the JVM services (built from their multi-stage Dockerfiles) and the Caddy
+# TLS terminator. Config comes from .env (see .env.example); never bake secrets
+# into the image. Each service talks to the datastores by their compose service
+# names on the internal network.
+services:
+  service-core:
+    build:
+      context: ./backend
+      dockerfile: services/service-core/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      redpanda: { condition: service_healthy }
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER:-root}:${MONGO_ROOT_PASSWORD:-changeme}@mongo:27017/libraryapp_core?authSource=admin
+      SPRING_DATA_REDIS_HOST: redis
+      KAFKA_BOOTSTRAP: redpanda:29092
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      S3_BUCKET: ${S3_BUCKET:-libraryapp-uploads}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-admin@libraryapp.com}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?set SUPERADMIN_PASSWORD in .env}
+      SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?set SMTP_USERNAME in .env}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?set SMTP_PASSWORD in .env}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@libraryapp.com}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:?set FRONTEND_BASE_URL in .env (where the frontend is hosted)}
+      LOG_FORMAT: ${LOG_FORMAT:-ecs}
+      APP_BASE_DOMAIN: ${APP_BASE_DOMAIN:-libraryapp.com}
+      APP_ENVIRONMENT: prod
+    expose:
+      - "8081"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  service-notifications:
+    build:
+      context: ./backend
+      dockerfile: services/service-notifications/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+      redpanda: { condition: service_healthy }
+    environment:
+      SERVER_PORT: 8082
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER:-root}:${MONGO_ROOT_PASSWORD:-changeme}@mongo:27017/libraryapp_notifications?authSource=admin
+      SPRING_DATA_REDIS_HOST: redis
+      KAFKA_BOOTSTRAP: redpanda:29092
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      WHATSAPP_ENABLED: ${WHATSAPP_ENABLED:-false}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_API_VERSION: ${WHATSAPP_API_VERSION:-v20.0}
+      WHATSAPP_DEFAULT_COUNTRY_CODE: ${WHATSAPP_DEFAULT_COUNTRY_CODE:-91}
+      LOG_FORMAT: ${LOG_FORMAT:-ecs}
+      APP_ENVIRONMENT: prod
+    expose:
+      - "8082"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  service-analytics:
+    build:
+      context: ./backend
+      dockerfile: services/service-analytics/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo: { condition: service_healthy }
+      redpanda: { condition: service_healthy }
+    environment:
+      SERVER_PORT: 8083
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_ROOT_USER:-root}:${MONGO_ROOT_PASSWORD:-changeme}@mongo:27017/libraryapp_analytics?authSource=admin
+      SPRING_DATA_REDIS_HOST: redis
+      KAFKA_BOOTSTRAP: redpanda:29092
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      LOG_FORMAT: ${LOG_FORMAT:-ecs}
+      APP_ENVIRONMENT: prod
+    expose:
+      - "8083"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: services/gateway/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      redis: { condition: service_healthy }
+      service-core: { condition: service_healthy }
+      service-notifications: { condition: service_healthy }
+      service-analytics: { condition: service_healthy }
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATA_REDIS_HOST: redis
+      CORE_URI: http://service-core:8081
+      NOTIFICATIONS_URI: http://service-notifications:8082
+      ANALYTICS_URI: http://service-analytics:8083
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      LOG_FORMAT: ${LOG_FORMAT:-ecs}
+      APP_ENVIRONMENT: prod
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      gateway: { condition: service_healthy }
+    environment:
+      APP_BASE_DOMAIN: ${APP_BASE_DOMAIN:-libraryapp.com}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env (used to register your Let's Encrypt certificate)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

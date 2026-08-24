@@ -1,0 +1,66 @@
+// pluginManagement MUST be the first block in this file.
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+// Lets Gradle auto-provision the Java 21 toolchain regardless of the JDK that
+// launched the build (see build.gradle toolchain block).
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.9.0'
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+    // The `libs` catalog is auto-created from gradle/libs.versions.toml.
+}
+
+rootProject.name = 'reading-library-saas'
+
+// ---------------------------------------------------------------------------
+// Module graph — source of truth for what exists. Roles:
+//   shared libs : platform-core, events-contract, module-* (domain logic)
+//   services    : service-core, service-notifications, service-analytics, gateway
+// The *dependency* graph (who may call whom) lives in each module's
+// build.gradle and is enforced at build time — see ARCHITECTURE.md.
+//
+// Physical layout mirrors that role split (libs/ vs services/); Gradle project
+// paths (":module-x") are unchanged from before the split, so every
+// project(':module-x') reference elsewhere still resolves — only projectDir
+// below needed to move.
+// ---------------------------------------------------------------------------
+include(
+    // shared libraries
+    ':platform-core',
+    ':events-contract',
+    ':module-identity',
+    ':module-library',
+    ':module-membership',
+    ':module-operations',
+    ':module-billing',
+    ':module-expenses',
+    ':module-marketing',
+    // deployable services
+    ':service-core',
+    ':service-notifications',
+    ':service-analytics',
+    ':gateway',
+)
+
+project(':platform-core').projectDir = file('libs/platform-core')
+project(':events-contract').projectDir = file('libs/events-contract')
+project(':module-identity').projectDir = file('libs/module-identity')
+project(':module-library').projectDir = file('libs/module-library')
+project(':module-membership').projectDir = file('libs/module-membership')
+project(':module-operations').projectDir = file('libs/module-operations')
+project(':module-billing').projectDir = file('libs/module-billing')
+project(':module-expenses').projectDir = file('libs/module-expenses')
+project(':module-marketing').projectDir = file('libs/module-marketing')
+project(':service-core').projectDir = file('services/service-core')
+project(':service-notifications').projectDir = file('services/service-notifications')
+project(':service-analytics').projectDir = file('services/service-analytics')
+project(':gateway').projectDir = file('services/gateway')

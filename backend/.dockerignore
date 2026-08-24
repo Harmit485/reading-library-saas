@@ -1,0 +1,9 @@
+# Keep the Docker build context small and reproducible: never copy build outputs
+# or IDE cruft into the image build. Gradle rebuilds inside the container.
+**/build/
+**/.gradle/
+.gradle/
+**/*.log
+.idea/
+*.iml
+.DS_Store

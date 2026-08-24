@@ -1,0 +1,33 @@
+# Secrets
+.env
+*.env.local
+
+# Java / Gradle
+backend/.gradle/
+backend/**/build/
+!backend/**/src/**/build/
+*.class
+*.log
+.gradletasknamecache
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime pids/logs from run.sh
+.run/
+
+# Docker volumes / local data
+docker-data/
