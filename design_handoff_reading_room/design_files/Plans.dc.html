@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="plans" pageTitle="Plans" hint-size="100%,100vh">
+<div style="max-width:1180px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:26px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Library</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Membership plans</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Priced offerings members subscribe to. Combine a room, a shift, and a duration.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:22px">
+    <sc-for list="{{ plans }}" as="p" hint-placeholder-count="6">
+      <div class="paper-grain rise-in" style="{{ p.cardStyle }}" style-hover="border-color:hsl(var(--primary)/0.4);box-shadow:var(--shadow-paper-lg)">
+        <sc-if value="{{ p.popular }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:hsl(var(--primary)/0.12);color:hsl(var(--primary))"><i data-lucide="star" style="width:12px;height:12px"></i>Most popular</span>
+        </sc-if>
+        <div class="font-serif" style="font-size:20px;font-weight:600;margin-bottom:3px">{{ p.name }}</div>
+        <div style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-bottom:18px">{{ p.meta }}</div>
+        <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:18px">
+          <span class="font-serif tnum" style="font-size:38px;font-weight:600;color:hsl(var(--primary));letter-spacing:-0.02em">{{ p.price }}</span>
+          <span style="font-size:13px;color:hsl(var(--muted-foreground))">/ {{ p.per }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{ p.features }}" as="f" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:9px;font-size:13.5px;color:hsl(var(--card-foreground))"><i data-lucide="check" style="width:15px;height:15px;color:hsl(var(--success));flex-shrink:0"></i>{{ f }}</div>
+          </sc-for>
+        </div>
+        <div style="height:1px;background:hsl(var(--border));margin:18px 0 14px"></div>
+        <button style="align-self:flex-start;border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:hsl(var(--primary));font-family:inherit;display:flex;align-items:center;gap:5px" class="ink-link"><i data-lucide="pencil" style="width:14px;height:14px"></i>Edit plan</button>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px dashed hsl(var(--border));border-radius:var(--radius);padding:24px 26px;max-width:720px">
+    <h3 class="font-serif" style="margin:0 0 3px;font-size:19px;font-weight:600">Add a plan</h3>
+    <p style="margin:0 0 20px;font-size:13px;color:hsl(var(--muted-foreground))">Combine a room, a shift, and a duration.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div style="grid-column:1/-1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Plan name</label><input placeholder="e.g. Weekend Warriors" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+      <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Room</label><select style="{{ selectStyle }}"><option>Main hall</option><option>Ladies hall</option><option>24×7 zone</option><option>Silent cabin</option></select></div>
+      <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Shift</label><select style="{{ selectStyle }}"><option>Morning</option><option>Evening</option><option>Night</option><option>24×7</option></select></div>
+      <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Duration (days)</label><input type="number" value="30" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+      <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Price (₹)</label><input type="number" value="2400" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+      <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Joining fee (₹)</label><input type="number" value="500" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+      <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Security deposit (₹)</label><input type="number" value="1000" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+    </div>
+    <button style="margin-top:20px;display:flex;align-items:center;gap:8px;padding:11px 18px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:14px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="plus" style="width:16px;height:16px"></i>Create plan</button>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const defs=[
+      {name:'Daily Drop-in',meta:'Any room · Any shift · 1 day',price:'₹200',per:'1d',popular:false,features:['Joining fee waived','No security deposit','Locker + Wi-Fi included']},
+      {name:'Morning Monthly',meta:'Main hall · Morning (6–12) · 30 days',price:'₹2,400',per:'30d',popular:false,features:['Joining fee ₹500','Security deposit ₹1,000','Locker + Wi-Fi included']},
+      {name:'Evening Monthly',meta:'Main hall · Evening (4–10) · 30 days',price:'₹2,600',per:'30d',popular:false,features:['Joining fee ₹500','Security deposit ₹1,000','Locker + Wi-Fi included']},
+      {name:'24×7 Monthly',meta:'24×7 zone · 24×7 · 30 days',price:'₹4,200',per:'30d',popular:true,features:['Joining fee ₹500','Security deposit ₹2,000','Locker + Wi-Fi included']},
+      {name:'Quarterly 24×7',meta:'24×7 zone · 24×7 · 90 days',price:'₹11,000',per:'90d',popular:false,features:['Joining fee ₹500','Security deposit ₹2,000','Best value per month']},
+      {name:'Ladies-only Monthly',meta:'Ladies hall · Morning + Evening · 30 days',price:'₹2,800',per:'30d',popular:false,features:['Joining fee ₹500','Security deposit ₹1,000','Locker + Wi-Fi included']},
+    ];
+    const base='position:relative;display:flex;flex-direction:column;background:hsl(var(--card));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:22px;transition:border-color .2s,box-shadow .2s;';
+    const plans=defs.map((p,i)=>({...p, cardStyle: base + `animation-delay:${i*55}ms;border:1px solid ${p.popular?'hsl(var(--primary)/0.5)':'hsl(var(--border))'};`}));
+    return { plans, selectStyle:'width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit' };
+  }
+}
+</script>
+</body>
+</html>

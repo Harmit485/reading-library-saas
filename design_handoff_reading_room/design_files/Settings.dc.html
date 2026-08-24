@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="settings" pageTitle="Settings" hint-size="100%,100vh">
+<div style="max-width:1120px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:22px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Admin</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Profile &amp; settings</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Library details, owner profile, and password.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:16px;align-items:start">
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="{{ ch }}">Logo</h3>
+      <p style="margin:-8px 0 16px;font-size:12.5px;color:hsl(var(--muted-foreground))">Shown on receipts, ID cards, and your public page</p>
+      <div style="aspect-ratio:16/10;border:1.5px dashed hsl(var(--input));border-radius:12px;background:hsl(var(--background));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin-bottom:14px">
+        <div style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))"><i data-lucide="book-open" style="width:26px;height:26px"></i></div>
+        <span style="font-size:12px;color:hsl(var(--muted-foreground))">Current logo · min 512×512</span>
+      </div>
+      <button style="{{ ghost }}"><i data-lucide="upload" style="width:15px;height:15px"></i>Upload new logo</button>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="{{ ch }}">Library details</h3>
+      <label style="{{ lbl }}">Library name</label><input value="Kutir Reading Room" style="{{ inp }}margin-bottom:14px">
+      <label style="{{ lbl }}">Address</label><textarea style="{{ inp }}height:70px;padding:10px 13px;resize:vertical">1st Floor, 80 Ft Rd, 5th Block, Koramangala, Bengaluru 560095</textarea>
+      <div style="height:14px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div><label style="{{ lbl }}">Phone</label><input value="+91 98450 12345" style="{{ inp }}"></div>
+        <div><label style="{{ lbl }}">Email</label><input value="hello@kutir.in" style="{{ inp }}"></div>
+        <div><label style="{{ lbl }}">GSTIN (optional)</label><input value="29ABCDE1234F1Z5" style="{{ inp }}" class="tnum"></div>
+        <div><label style="{{ lbl }}">PAN</label><input value="ABCDE1234F" style="{{ inp }}" class="tnum"></div>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="{{ ch }}">Owner profile</h3>
+      <label style="{{ lbl }}">Full name</label><input value="Rohan Kulkarni" style="{{ inp }}margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div><label style="{{ lbl }}">Mobile</label><input value="+91 98450 12345" style="{{ inp }}"></div>
+        <div><label style="{{ lbl }}">Email</label><input value="rohan@kutir.in" style="{{ inp }}"></div>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="{{ ch }}">Change password</h3>
+      <p style="margin:-8px 0 16px;font-size:12.5px;color:hsl(var(--muted-foreground))">Choose a phrase only you would recognise</p>
+      <label style="{{ lbl }}">Current password</label><input type="password" value="quietfocus" style="{{ inp }}margin-bottom:14px">
+      <label style="{{ lbl }}">New password</label><input type="password" placeholder="••••••••" style="{{ inp }}margin-bottom:14px">
+      <label style="{{ lbl }}">Confirm new password</label><input type="password" placeholder="••••••••" style="{{ inp }}margin-bottom:20px">
+      <button style="display:flex;align-items:center;gap:8px;padding:11px 18px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:14px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="key-round" style="width:15px;height:15px"></i>Update password</button>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    return {
+      card:'position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:22px',
+      ch:'margin:0 0 16px;font-size:18px;font-weight:600',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit',
+      ghost:'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:inherit;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit',
+    };
+  }
+}
+</script>
+</body>
+</html>

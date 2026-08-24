@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="dashboard" pageTitle="Dashboard" hint-size="100%,100vh">
+<div style="max-width:1240px;margin:0 auto;padding:26px 30px 60px">
+
+  <div class="rise-in" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+    <div>
+      <div style="font-size:13px;color:hsl(var(--muted-foreground));margin-bottom:4px">{{ today }}</div>
+      <h1 class="font-serif" style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em">Good morning, Rohan.</h1>
+      <p style="margin:6px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Here is how the reading room is doing this month.</p>
+    </div>
+    <div style="display:flex;gap:6px;background:hsl(var(--muted));padding:4px;border-radius:12px">
+      <sc-for list="{{ periods }}" as="p" hint-placeholder-count="5">
+        <button onClick="{{ p.onClick }}" style="{{ p.style }}">{{ p.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:20px">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+      <div class="paper-grain rise-in" style="{{ k.animStyle }}position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:18px 20px">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:hsl(var(--primary)/0.10);color:hsl(var(--primary))"><i data-lucide="{{ k.icon }}" style="width:17px;height:17px"></i></div>
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;color:hsl(var(--muted-foreground))">{{ k.label }}</div>
+        </div>
+        <div class="font-serif tnum" style="font-size:33px;font-weight:600;letter-spacing:-0.02em;line-height:1">{{ k.display }}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:12px">
+          <span style="{{ k.deltaStyle }}"><i data-lucide="{{ k.arrow }}" style="width:13px;height:13px"></i>{{ k.delta }}</span>
+          <span style="font-size:12px;color:hsl(var(--muted-foreground))">vs last month</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-bottom:20px">
+    <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px 22px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div><h3 class="font-serif" style="margin:0;font-size:18px;font-weight:600">Cash flow</h3><div style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-top:2px">Feb – Jul 2026</div></div>
+        <div style="display:flex;gap:16px;font-size:12px">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:hsl(var(--chart-1))"></span>Income</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:hsl(var(--chart-2))"></span>Expenses</span>
+        </div>
+      </div>
+      <svg viewBox="0 0 680 240" style="width:100%;height:240px;animation:fade-in .8s both" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gInc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="hsl(var(--chart-1))" stop-opacity="0.28"/><stop offset="1" stop-color="hsl(var(--chart-1))" stop-opacity="0.02"/></linearGradient>
+          <linearGradient id="gExp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="hsl(var(--chart-2))" stop-opacity="0.22"/><stop offset="1" stop-color="hsl(var(--chart-2))" stop-opacity="0.02"/></linearGradient>
+        </defs>
+        <sc-for list="{{ gridLines }}" as="g" hint-placeholder-count="4"><line x1="8" x2="672" y1="{{ g.y }}" y2="{{ g.y }}" stroke="hsl(var(--border))" stroke-width="1"/></sc-for>
+        <path d="{{ incArea }}" fill="url(#gInc)"/>
+        <path d="{{ expArea }}" fill="url(#gExp)"/>
+        <path d="{{ incLine }}" fill="none" stroke="hsl(var(--chart-1))" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="{{ expLine }}" fill="none" stroke="hsl(var(--chart-2))" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:hsl(var(--muted-foreground));padding:0 4px">
+        <sc-for list="{{ months }}" as="m" hint-placeholder-count="6"><span>{{ m }}</span></sc-for>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px 22px">
+      <h3 class="font-serif" style="margin:0 0 2px;font-size:18px;font-weight:600">Occupancy by shift</h3>
+      <div style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-bottom:18px">Seats filled right now</div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <sc-for list="{{ occupancy }}" as="o" hint-placeholder-count="4">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:500">{{ o.label }}</span><span class="tnum" style="color:hsl(var(--muted-foreground))">{{ o.pct }}%</span></div>
+            <div style="height:12px;border-radius:6px;background:hsl(var(--muted));overflow:hidden"><div style="{{ o.barStyle }}"></div></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.65fr 1fr;gap:16px">
+    <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px 22px">
+      <h3 class="font-serif" style="margin:0 0 2px;font-size:18px;font-weight:600">Payment mode</h3>
+      <div style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-bottom:18px">Share of collections this month</div>
+      <div style="display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:18px">
+        <sc-for list="{{ payModes }}" as="pm" hint-placeholder-count="4"><div title="{{ pm.name }}" style="{{ pm.segStyle }}"></div></sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">
+        <sc-for list="{{ payModes }}" as="pm" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span style="{{ pm.dotStyle }}"></span>
+            <div><div class="tnum font-serif" style="font-size:17px;font-weight:600">{{ pm.pct }}%</div><div style="font-size:12px;color:hsl(var(--muted-foreground))">{{ pm.name }}</div></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px 22px;display:flex;flex-direction:column">
+      <h3 class="font-serif" style="margin:0 0 16px;font-size:18px;font-weight:600">Membership now</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-bottom:18px">
+        <sc-for list="{{ memberStats }}" as="s" hint-placeholder-count="4">
+          <div><div class="font-serif tnum" style="font-size:24px;font-weight:600;color:{{ s.color }}">{{ s.val }}</div><div style="font-size:11.5px;color:hsl(var(--muted-foreground))">{{ s.label }}</div></div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto">
+        <sc-for list="{{ actions }}" as="a" hint-placeholder-count="4">
+          <a href="{{ a.href }}" style="display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:9px;font-size:12.5px;font-weight:600;background:hsl(var(--primary));color:hsl(var(--primary-foreground));text-decoration:none" style-hover="background:hsl(var(--primary)/0.9)"><i data-lucide="{{ a.icon }}" style="width:15px;height:15px"></i>{{ a.label }}</a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { p:0, period:'Month' };
+  componentDidMount(){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ this.setState({p:1}); this.icons(); return; }
+    const start=performance.now(), dur=1100;
+    const tick=(now)=>{ const t=Math.min(1,(now-start)/dur); const e=1-Math.pow(1-t,3); this.setState({p:e}); if(t<1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    this.icons();
+  }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  inr(n){ const s=Math.round(n).toString(); let last3=s.slice(-3); let rest=s.slice(0,-3); if(rest) last3=','+last3; rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,','); return '₹'+rest+last3; }
+
+  buildPaths(arr, max, W, H){
+    const padX=10, top=18, bot=30; const iW=W-padX*2, iH=H-top-bot; const n=arr.length;
+    const pts=arr.map((v,i)=>[padX+(iW*i/(n-1)), top+iH-(v/max)*iH]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    const area=line+` L${(padX+iW).toFixed(1)} ${top+iH} L${padX} ${top+iH} Z`;
+    return { line, area };
+  }
+
+  renderVals(){
+    const p=this.state.p;
+    const rev=[182,205,221,214,238,262], exp=[96,104,99,112,108,121];
+    const max=290, W=680, H=240;
+    const inc=this.buildPaths(rev,max,W,H), ex=this.buildPaths(exp,max,W,H);
+    const gridLines=[0.25,0.5,0.75,1].map(f=>({ y:(18+(H-48)*f).toFixed(1) }));
+
+    const periods=['Today','Week','Month','Quarter','Year'].map(lb=>({
+      label:lb, onClick:()=>this.setState({period:lb}),
+      style:`padding:6px 13px;border:none;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .18s;`+(this.state.period===lb?'background:hsl(var(--card));color:hsl(var(--foreground));box-shadow:var(--shadow-paper);':'background:transparent;color:hsl(var(--muted-foreground));')
+    }));
+
+    const deltaUp='display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;';
+    const good=deltaUp+'background:hsl(var(--success)/0.14);color:hsl(var(--success));';
+    const bad=deltaUp+'background:hsl(var(--destructive)/0.13);color:hsl(var(--destructive));';
+    const kpiDefs=[
+      {label:'Revenue',icon:'trending-up',target:262000,delta:'10.1%',arrow:'arrow-up-right',deltaStyle:good},
+      {label:'Expenses',icon:'trending-down',target:121000,delta:'12.0%',arrow:'arrow-up-right',deltaStyle:bad},
+      {label:'Net profit',icon:'wallet',target:141000,delta:'8.5%',arrow:'arrow-up-right',deltaStyle:good},
+      {label:'Outstanding dues',icon:'alert-circle',target:38400,delta:'4.2%',arrow:'arrow-down-right',deltaStyle:good},
+    ];
+    const kpis=kpiDefs.map((k,i)=>({ ...k, display:this.inr(k.target*p), animStyle:`animation-delay:${i*70}ms;` }));
+
+    const occ=[['Morning · 6–12',92],['Afternoon · 12–6',78],['Evening · 6–11',96],['Full day',84]];
+    const occupancy=occ.map(([label,pct])=>({ label, pct, barStyle:`height:100%;width:${(pct*p).toFixed(1)}%;border-radius:6px;background:hsl(var(--chart-1));transition:width .3s` }));
+
+    const pm=[['UPI',68,'--chart-1'],['Cash',18,'--chart-2'],['Card',9,'--chart-4'],['Bank',5,'--chart-5']];
+    const payModes=pm.map(([name,pct,c])=>({ name, pct, segStyle:`width:${pct}%;background:hsl(var(${c}))`, dotStyle:`width:11px;height:11px;border-radius:3px;flex-shrink:0;background:hsl(var(${c}))` }));
+
+    const memberStats=[
+      {label:'Active members',val:Math.round(214*p),color:'hsl(var(--foreground))'},
+      {label:'Active subscriptions',val:Math.round(231*p),color:'hsl(var(--foreground))'},
+      {label:'New this month',val:Math.round(28*p),color:'hsl(var(--primary))'},
+      {label:'Waitlisted',val:Math.round(12*p),color:'hsl(var(--foreground))'},
+      {label:'Expiring in 7 days',val:Math.round(9*p),color:'hsl(var(--destructive))'},
+      {label:'Expiring in 30 days',val:Math.round(34*p),color:'hsl(var(--ochre))'},
+    ];
+    const actions=[
+      {label:'Register member',icon:'user-plus',href:'MemberForm.dc.html'},
+      {label:'Allocate seat',icon:'square-mouse-pointer',href:'Allocate.dc.html'},
+      {label:'Record payment',icon:'indian-rupee',href:'Dues.dc.html'},
+      {label:'Add expense',icon:'receipt-text',href:'Expenses.dc.html'},
+    ];
+
+    return { today:'Tuesday, 21 July 2026', periods, kpis,
+      months:['Feb','Mar','Apr','May','Jun','Jul'], gridLines,
+      incArea:inc.area, incLine:inc.line, expArea:ex.area, expLine:ex.line,
+      occupancy, payModes, memberStats, actions };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="members" pageTitle="Member profile" hint-size="100%,100vh">
+<div style="max-width:1120px;margin:0 auto;padding:26px 30px 60px">
+  <a href="Members.dc.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:hsl(var(--muted-foreground));text-decoration:none;margin-bottom:16px" style-hover="color:hsl(var(--foreground))"><i data-lucide="arrow-left" style="width:15px;height:15px"></i>Members</a>
+
+  <div class="rise-in" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;background:hsl(var(--primary)/0.14);color:hsl(var(--primary));font-size:21px;font-weight:600" class="font-serif">AR</span>
+      <div>
+        <h1 class="font-serif" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Aditya Rao</h1>
+        <div style="display:flex;gap:14px;margin-top:4px;font-size:13px;color:hsl(var(--muted-foreground))"><span class="tnum">KTR-0143</span><span style="display:flex;align-items:center;gap:5px" class="tnum"><i data-lucide="phone" style="width:13px;height:13px"></i>+91 98450 90112</span></div>
+      </div>
+    </div>
+    <button onClick="{{ openEdit }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit" style-hover="background:hsl(var(--accent))"><i data-lucide="pencil" style="width:15px;height:15px"></i>Edit</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <div style="{{ cardTitle }}"><i data-lucide="image" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>Photo</div>
+      <div style="aspect-ratio:1;border-radius:12px;background:repeating-linear-gradient(45deg,hsl(var(--muted)),hsl(var(--muted)) 10px,hsl(var(--accent)) 10px,hsl(var(--accent)) 20px);display:flex;align-items:center;justify-content:center;margin-bottom:12px"><span style="font-family:monospace;font-size:11px;color:hsl(var(--muted-foreground));background:hsl(var(--card));padding:4px 8px;border-radius:6px">member photo</span></div>
+      <button style="{{ ghostBtn }}"><i data-lucide="camera" style="width:15px;height:15px"></i>Recapture</button>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <div style="{{ cardTitle }}"><i data-lucide="qr-code" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>Digital ID</div>
+      <div style="display:flex;justify-content:center;margin-bottom:12px"><div style="{{ qrWrap }}"><sc-for list="{{ qr }}" as="c" hint-placeholder-count="81"><span style="{{ c }}"></span></sc-for></div></div>
+      <button style="{{ primaryBtn }}"><i data-lucide="download" style="width:15px;height:15px"></i>Download ID card PDF</button>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <div style="{{ cardTitle }}"><i data-lucide="shield-check" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>KYC</div>
+      <div style="font-size:12px;color:hsl(var(--muted-foreground));margin-bottom:5px">Aadhaar on file</div>
+      <div class="tnum" style="font-size:18px;font-weight:600;letter-spacing:0.06em;margin-bottom:12px">{{ idText }}</div>
+      <button onClick="{{ toggleReveal }}" style="{{ ghostBtn }}"><i data-lucide="{{ revealIcon }}" style="width:15px;height:15px"></i>{{ revealLabel }}</button>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;color:hsl(var(--muted-foreground))"><i data-lucide="history" style="width:13px;height:13px"></i>Every reveal is logged to the audit trail.</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="paper-grain rise-in" style="{{ card }}">
+        <div style="{{ cardTitle }}"><i data-lucide="repeat" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>Subscriptions</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ subs }}" as="s" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--background))">
+              <div>
+                <div style="font-size:14px;font-weight:600">{{ s.plan }}</div>
+                <div class="tnum" style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-top:2px">{{ s.dates }} · {{ s.amount }}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px">
+                <span style="{{ s.pill }}">{{ s.status }}</span>
+                <button class="ink-link" style="border:none;background:transparent;cursor:pointer;font-size:12.5px;font-weight:600;color:hsl(var(--primary));font-family:inherit">{{ s.action }}</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="paper-grain rise-in" style="{{ card }}">
+        <div style="{{ cardTitle }}"><i data-lucide="indian-rupee" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>Payments</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:14px;border:1px dashed hsl(var(--border));border-radius:12px;margin-bottom:14px">
+          <div style="flex:1;min-width:120px"><label style="{{ lbl }}">Amount (₹)</label><input value="2400" style="{{ inp }}"></div>
+          <div style="flex:1;min-width:120px"><label style="{{ lbl }}">Mode</label><select style="{{ inp }}"><option>UPI</option><option>Cash</option><option>Card</option><option>Bank transfer</option></select></div>
+          <button style="{{ primaryBtn }}height:42px;white-space:nowrap"><i data-lucide="plus" style="width:15px;height:15px"></i>Record</button>
+        </div>
+        <sc-for list="{{ payments }}" as="p" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-top:1px solid hsl(var(--border))">
+            <div style="display:flex;align-items:center;gap:11px"><span style="{{ p.iconWrap }}"><i data-lucide="{{ p.icon }}" style="width:15px;height:15px"></i></span><div><div class="tnum" style="font-size:13.5px;font-weight:600">{{ p.amount }}</div><div class="tnum" style="font-size:12px;color:hsl(var(--muted-foreground))">{{ p.date }} · {{ p.mode }}</div></div></div>
+            <button style="{{ ghostSm }}"><i data-lucide="receipt" style="width:14px;height:14px"></i>Receipt</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}align-self:flex-start">
+      <div style="{{ cardTitle }}"><i data-lucide="lock" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>Privacy &amp; data</div>
+      <p style="margin:0 0 16px;font-size:13px;line-height:1.55;color:hsl(var(--muted-foreground))">This member can request their data or ask to be forgotten under DPDP norms.</p>
+      <button style="{{ ghostBtn }}margin-bottom:10px"><i data-lucide="file-json" style="width:15px;height:15px"></i>Export data as JSON</button>
+      <button style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border:1px solid hsl(var(--destructive)/0.4);background:hsl(var(--destructive)/0.06);color:hsl(var(--destructive));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--destructive)/0.12)"><i data-lucide="trash-2" style="width:15px;height:15px"></i>Erase personal data</button>
+    </div>
+  </div>
+</div>
+
+<sc-if value="{{ editOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeEdit }}" style="position:fixed;inset:0;background:hsl(40 20% 5%/0.5);display:flex;align-items:center;justify-content:center;padding:24px;z-index:80;animation:fade-in .2s both">
+    <div onClick="{{ stop }}" class="paper-grain" style="position:relative;width:100%;max-width:460px;background:hsl(var(--popover));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);padding:26px;animation:rise-in .3s both">
+      <h2 class="font-serif" style="margin:0 0 4px;font-size:21px;font-weight:600">Edit member</h2>
+      <p style="margin:0 0 22px;font-size:13.5px;color:hsl(var(--muted-foreground))">Update contact and plan details.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px">
+        <div style="grid-column:1/-1"><label style="{{ lbl }}">Full name</label><input value="Aditya Rao" style="{{ inp }}"></div>
+        <div><label style="{{ lbl }}">Mobile</label><input value="+91 98450 90112" style="{{ inp }}"></div>
+        <div><label style="{{ lbl }}">Email</label><input value="aditya.rao@gmail.com" style="{{ inp }}"></div>
+        <div style="grid-column:1/-1"><label style="{{ lbl }}">Plan</label><select style="{{ inp }}"><option>Monthly · Morning</option><option>24×7 Monthly</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closeEdit }}" style="padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit">Cancel</button>
+        <button onClick="{{ closeEdit }}" style="padding:10px 16px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit">Save changes</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { revealed:false, editOpen:false };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const qr=[];
+    for(let i=0;i<81;i++){ const on=((i*i*13+i*7)%10)>4 || i<9 || i%9===0; qr.push(`width:100%;height:100%;border-radius:1px;background:${on?'hsl(var(--foreground))':'transparent'}`); }
+    const subs=[
+      {plan:'Monthly · Morning',dates:'01 Jul – 31 Jul 2026',amount:'₹2,400',status:'Active',action:'Pause',pill:'display:inline-flex;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(--success)/0.14);color:hsl(var(--success))'},
+      {plan:'Monthly · Morning',dates:'01 Jun – 30 Jun 2026',amount:'₹2,400',status:'Expired',action:'Renew',pill:'display:inline-flex;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(--muted));color:hsl(var(--muted-foreground))'},
+    ];
+    const payIcon={UPI:'smartphone',Cash:'banknote',Card:'credit-card'};
+    const payments=[
+      {amount:'₹2,400',date:'01 Jul 2026',mode:'UPI'},
+      {amount:'₹2,400',date:'01 Jun 2026',mode:'Cash'},
+      {amount:'₹2,900',date:'01 May 2026',mode:'Card'},
+    ].map(p=>({ ...p, icon:payIcon[p.mode]||'indian-rupee', iconWrap:'display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:hsl(var(--accent));color:hsl(var(--primary))' }));
+    return {
+      qr, subs, payments,
+      card:'position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px',
+      cardTitle:'display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:0.03em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:16px',
+      qrWrap:'display:grid;grid-template-columns:repeat(9,1fr);gap:2px;width:120px;height:120px;padding:8px;background:#fff;border-radius:10px;border:1px solid hsl(var(--border))',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:42px;padding:0 12px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit',
+      ghostBtn:'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:inherit;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit',
+      ghostSm:'display:flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:inherit;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit',
+      primaryBtn:'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit',
+      idText: this.state.revealed ? '3927 4471 4821' : 'XXXX XXXX 4821',
+      revealIcon: this.state.revealed ? 'eye-off' : 'eye',
+      revealLabel: this.state.revealed ? 'Hide' : 'Reveal (audited)',
+      toggleReveal:()=>this.setState(s=>({revealed:!s.revealed})),
+      editOpen:this.state.editOpen, openEdit:()=>this.setState({editOpen:true}), closeEdit:()=>this.setState({editOpen:false}), stop:(e)=>e.stopPropagation(),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="enquiries" pageTitle="Enquiries" hint-size="100%,100vh">
+<div style="max-width:1280px;margin:0 auto;padding:26px 30px 60px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+    <div class="rise-in">
+      <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">People</div>
+      <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Enquiries</h1>
+      <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Walk-ins and calls from prospective members. Move them through your pipeline.</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="display:flex;gap:4px;background:hsl(var(--muted));padding:4px;border-radius:10px">
+        <button onClick="{{ setBoard }}" style="{{ boardBtn }}">Board</button>
+        <button onClick="{{ setList }}" style="{{ listBtn }}">List</button>
+      </div>
+      <button onClick="{{ openAdd }}" style="display:flex;align-items:center;gap:8px;padding:11px 16px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="plus" style="width:16px;height:16px"></i>Add enquiry</button>
+    </div>
+  </div>
+
+  <sc-if value="{{ isBoard }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px;overflow-x:auto">
+      <sc-for list="{{ columns }}" as="col" hint-placeholder-count="4">
+        <div class="rise-in" style="{{ col.animStyle }}display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+            <span style="{{ col.pill }}">{{ col.label }}</span>
+            <span class="tnum" style="font-size:13px;font-weight:600;color:hsl(var(--muted-foreground))">{{ col.count }}</span>
+          </div>
+          <div class="paper-grain" style="position:relative;flex:1;background:hsl(var(--muted)/0.4);border:1px solid hsl(var(--border));border-radius:var(--radius);padding:10px;display:flex;flex-direction:column;gap:10px;min-height:120px">
+            <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="2">
+              <div style="background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:12px;box-shadow:var(--shadow-paper);padding:14px">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                  <span style="{{ c.avatarStyle }}">{{ c.initials }}</span>
+                  <div><div style="font-size:13.5px;font-weight:600">{{ c.name }}</div><div style="display:flex;align-items:center;gap:4px;font-size:12px;color:hsl(var(--muted-foreground))" class="tnum"><i data-lucide="phone" style="width:11px;height:11px"></i>{{ c.phone }}</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:8px"><i data-lucide="tag" style="width:13px;height:13px;color:hsl(var(--muted-foreground))"></i>{{ c.interest }}</div>
+                <p style="margin:0 0 12px;font-size:12.5px;font-style:italic;color:hsl(var(--muted-foreground));line-height:1.45">“{{ c.note }}”</p>
+                <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid hsl(var(--border));padding-top:10px">
+                  <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:hsl(var(--muted-foreground))" class="tnum"><i data-lucide="calendar" style="width:12px;height:12px"></i>{{ c.follow }}</span>
+                  <sc-if value="{{ c.canConvert }}" hint-placeholder-val="{{ true }}">
+                    <a href="MemberForm.dc.html" class="ink-link" style="display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:hsl(var(--primary))">Convert<i data-lucide="arrow-right" style="width:13px;height:13px"></i></a>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+    <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);overflow:hidden">
+      <sc-for list="{{ allCards }}" as="c" hint-placeholder-count="6">
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid hsl(var(--border))">
+          <span style="{{ c.avatarStyle }}">{{ c.initials }}</span>
+          <div style="flex:1;min-width:140px"><div style="font-size:13.5px;font-weight:600">{{ c.name }}</div><div class="tnum" style="font-size:12px;color:hsl(var(--muted-foreground))">{{ c.phone }}</div></div>
+          <div style="flex:1;font-size:13px;color:hsl(var(--muted-foreground))">{{ c.interest }}</div>
+          <span style="{{ c.statusPill }}">{{ c.status }}</span>
+          <span class="tnum" style="width:70px;text-align:right;font-size:12.5px;color:hsl(var(--muted-foreground))">{{ c.follow }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+
+<sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeAdd }}" style="position:fixed;inset:0;background:hsl(40 20% 5%/0.5);display:flex;align-items:center;justify-content:center;padding:24px;z-index:80;animation:fade-in .2s both">
+    <div onClick="{{ stop }}" class="paper-grain" style="position:relative;width:100%;max-width:440px;background:hsl(var(--popover));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);padding:26px;animation:rise-in .3s both">
+      <h2 class="font-serif" style="margin:0 0 4px;font-size:21px;font-weight:600">Add an enquiry</h2>
+      <p style="margin:0 0 22px;font-size:13.5px;color:hsl(var(--muted-foreground))">Log a walk-in or a call.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px">
+        <div style="grid-column:1/-1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Name</label><input placeholder="Full name" style="{{ inp }}"></div>
+        <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Phone</label><input placeholder="+91 9…" style="{{ inp }}"></div>
+        <div><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Interested shift</label><select style="{{ inp }}"><option>Morning</option><option>Evening</option><option>Night</option><option>24×7</option></select></div>
+        <div style="grid-column:1/-1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Follow-up date</label><input type="date" style="{{ inp }}"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closeAdd }}" style="padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit">Cancel</button>
+        <button onClick="{{ closeAdd }}" style="padding:10px 16px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit">Save enquiry</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { view:'board', addOpen:false };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  av(i){ const a=['--chart-1','--chart-2','--chart-4','--chart-5','--ochre']; return a[i%a.length]; }
+  renderVals(){
+    const raw={
+      New:[
+        {name:'Rohan Bhat',phone:'+91 98450 90112',interest:'Monthly · Morning',note:'Walk-in, prefers window seat',follow:'23 Aug'},
+        {name:'Ishita Ghosh',phone:'+91 90350 71190',interest:'Monthly · Night',note:'UPSC aspirant, wants late-night shift',follow:'23 Aug'},
+      ],
+      Contacted:[
+        {name:'Meera Pillai',phone:'+91 90192 44012',interest:'Quarterly · 24×7',note:'CA aspirant, wants a tour first',follow:'22 Aug'},
+        {name:'Sanjay Rao',phone:'+91 89710 33221',interest:'Monthly · Evening',note:'Comparing with a nearby library',follow:'24 Aug'},
+      ],
+      Converted:[
+        {name:'Kavya Krishnan',phone:'+91 97400 12903',interest:'Monthly · Morning',note:'Joined as KTR-0142',follow:'—'},
+      ],
+      Lost:[
+        {name:'Arjun Verma',phone:'+91 98862 99001',interest:'Daily Drop-in',note:'Chose a competitor',follow:'—'},
+      ],
+    };
+    const pillFor=(st)=>{ const m={New:'--chart-5',Contacted:'--ochre',Converted:'--success',Lost:'--destructive'}; const c=m[st]; return `font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(${c})/0.14);color:hsl(var(${c}))`; };
+    let idx=0;
+    const mk=(c,status)=>({ ...c, status, initials:c.name.split(' ').map(w=>w[0]).slice(0,2).join(''),
+      avatarStyle:`display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;flex-shrink:0;font-size:12px;font-weight:600;background:hsl(var(${this.av(idx)})/0.16);color:hsl(var(${this.av(idx++)}))`,
+      canConvert: status==='New'||status==='Contacted', statusPill:pillFor(status) });
+    const columns=Object.keys(raw).map((st,i)=>({ label:st, count:raw[st].length, pill:pillFor(st), animStyle:`animation-delay:${i*60}ms;`, cards:raw[st].map(c=>mk(c,st)) }));
+    const allCards=[].concat(...Object.keys(raw).map(st=>raw[st].map(c=>mk(c,st))));
+    const seg=(on)=>`padding:6px 14px;border:none;border-radius:7px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;background:${on?'hsl(var(--card))':'transparent'};color:${on?'hsl(var(--foreground))':'hsl(var(--muted-foreground))'};box-shadow:${on?'var(--shadow-paper)':'none'}`;
+    return { columns, allCards, isBoard:this.state.view==='board', isList:this.state.view==='list',
+      boardBtn:seg(this.state.view==='board'), listBtn:seg(this.state.view==='list'),
+      setBoard:()=>this.setState({view:'board'}), setList:()=>this.setState({view:'list'}),
+      addOpen:this.state.addOpen, openAdd:()=>this.setState({addOpen:true}), closeAdd:()=>this.setState({addOpen:false}), stop:(e)=>e.stopPropagation(),
+      inp:'width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit' };
+  }
+}
+</script>
+</body>
+</html>

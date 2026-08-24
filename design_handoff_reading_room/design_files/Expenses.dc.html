@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="expenses" pageTitle="Expenses" hint-size="100%,100vh">
+<div style="max-width:1200px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:22px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Money</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Expenses</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">What it costs to keep the reading room open — rent, power, tea, marketing.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+      <div class="paper-grain rise-in" style="{{ t.animStyle }}position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:18px 20px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:10px">{{ t.label }}</div>
+        <div class="font-serif tnum" style="font-size:28px;font-weight:600">{{ t.value }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start">
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="margin:0 0 3px;font-size:18px;font-weight:600">Add an expense</h3>
+      <p style="margin:0 0 20px;font-size:13px;color:hsl(var(--muted-foreground))">Log a cost against a category.</p>
+      <label style="{{ lbl }}">Date</label><input type="date" value="2026-07-21" style="{{ inp }}margin-bottom:14px">
+      <div style="display:flex;gap:12px;margin-bottom:14px">
+        <div style="flex:1"><label style="{{ lbl }}">Category</label><select style="{{ inp }}"><option>Rent</option><option>Electricity</option><option>Internet</option><option>Housekeeping</option><option>Water</option><option>Snacks &amp; Tea</option><option>Maintenance</option><option>Marketing</option></select></div>
+        <div style="flex:1"><label style="{{ lbl }}">Amount (₹)</label><input type="number" placeholder="0" style="{{ inp }}"></div>
+      </div>
+      <label style="{{ lbl }}">Mode</label>
+      <select style="{{ inp }}margin-bottom:14px"><option>UPI</option><option>Cash</option><option>Bank transfer</option><option>Card</option></select>
+      <label style="{{ lbl }}">Note (optional)</label><input placeholder="e.g. BESCOM bill" style="{{ inp }}margin-bottom:20px">
+      <button style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:14px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="plus" style="width:16px;height:16px"></i>Add expense</button>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}padding:0;overflow:hidden">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid hsl(var(--border))">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;min-width:600px">
+          <thead><tr style="text-align:left"><th style="{{ th }}">Date</th><th style="{{ th }}">Category</th><th style="{{ th }}">Mode</th><th style="{{ th }}">Note</th><th style="{{ th }}text-align:right">Amount</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+              <tr style="border-top:1px solid hsl(var(--border))">
+                <td style="padding:12px 18px;font-size:13px" class="tnum">{{ r.date }}</td>
+                <td style="padding:12px 18px"><span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:hsl(var(--muted));color:hsl(var(--muted-foreground))">{{ r.category }}</span></td>
+                <td style="padding:12px 18px;font-size:13px;color:hsl(var(--muted-foreground))">{{ r.mode }}</td>
+                <td style="padding:12px 18px;font-size:13px;color:hsl(var(--muted-foreground))">{{ r.note }}</td>
+                <td style="padding:12px 18px;text-align:right;font-size:13.5px;font-weight:600" class="tnum">{{ r.amount }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { filter:'All' };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  inr(n){ const s=Math.round(n).toString(); let l=s.slice(-3),r=s.slice(0,-3); if(r) l=','+l; r=r.replace(/\B(?=(\d{2})+(?!\d))/g,','); return '₹'+r+l; }
+  renderVals(){
+    const data=[
+      {date:'18 Jul 2026',category:'Rent',mode:'Bank transfer',note:'July rent',amount:65000},
+      {date:'16 Jul 2026',category:'Electricity',mode:'UPI',note:'BESCOM',amount:14200},
+      {date:'14 Jul 2026',category:'Internet',mode:'UPI',note:'ACT Fibernet',amount:2100},
+      {date:'12 Jul 2026',category:'Housekeeping',mode:'Cash',note:'Meena didi',amount:8000},
+      {date:'10 Jul 2026',category:'Water',mode:'Cash',note:'Tanker refill',amount:3200},
+      {date:'08 Jul 2026',category:'Snacks & Tea',mode:'UPI',note:'Monthly supplies',amount:6400},
+      {date:'05 Jul 2026',category:'Maintenance',mode:'UPI',note:'AC servicing',amount:4800},
+      {date:'02 Jul 2026',category:'Marketing',mode:'UPI',note:'Instagram ads',amount:12000},
+    ];
+    const f=this.state.filter;
+    const rows=data.filter(r=>f==='All'||r.category===f).map(r=>({...r, amount:this.inr(r.amount)}));
+    const cats=['All','Rent','Electricity','Housekeeping','Marketing'];
+    const chips=cats.map(lb=>({label:lb,onClick:()=>this.setState({filter:lb}),
+      style:`padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid ${f===lb?'hsl(var(--primary))':'hsl(var(--border))'};background:${f===lb?'hsl(var(--primary)/0.10)':'hsl(var(--card))'};color:${f===lb?'hsl(var(--primary))':'hsl(var(--muted-foreground))'}`}));
+    const total=data.reduce((a,r)=>a+r.amount,0);
+    const rent=data.filter(r=>r.category==='Rent').reduce((a,r)=>a+r.amount,0);
+    const util=data.filter(r=>['Electricity','Internet','Water'].includes(r.category)).reduce((a,r)=>a+r.amount,0);
+    const tiles=[
+      {label:'Total this month',value:this.inr(total)},
+      {label:'Rent',value:this.inr(rent)},
+      {label:'Utilities',value:this.inr(util)},
+    ].map((t,i)=>({...t,animStyle:`animation-delay:${i*55}ms;`}));
+    return { tiles, rows, chips,
+      card:'position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:22px',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:42px;padding:0 12px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit',
+      th:'padding:12px 18px;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:hsl(var(--muted-foreground));background:hsl(var(--muted)/0.5);' };
+  }
+}
+</script>
+</body>
+</html>

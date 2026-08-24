@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;background:hsl(var(--background));color:hsl(var(--foreground));font-family:'Inter',sans-serif">
+
+  <div class="paper-grain" style="position:relative;flex:1.1;min-width:340px;background:hsl(var(--muted));border-right:1px solid hsl(var(--border));padding:clamp(36px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))"><i data-lucide="book-open" style="width:21px;height:21px"></i></div>
+      <div class="font-serif" style="font-size:20px;font-weight:600;letter-spacing:-0.01em">Reading Room</div>
+    </div>
+
+    <div style="max-width:520px">
+      <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:20px">A quiet manifesto</div>
+      <h1 class="font-serif rise-in" style="margin:0;font-size:clamp(34px,4.6vw,52px);font-weight:600;letter-spacing:-0.02em;line-height:1.05">Quiet spaces,<br><span style="font-style:italic;color:hsl(var(--primary))">beautifully</span> managed.</h1>
+      <p style="margin:24px 0 0;font-size:15.5px;line-height:1.7;color:hsl(var(--muted-foreground));max-width:460px">Running a study hall is a craft of small, patient details — a seat kept warm, a fee gently reminded, a lamp left on till the last aspirant leaves. We look after the ledger so you can look after the room.</p>
+    </div>
+
+    <blockquote style="margin:0;border-left:2px solid hsl(var(--ochre));padding:6px 0 6px 20px;max-width:480px">
+      <p class="font-serif" style="margin:0;font-size:17px;font-style:italic;line-height:1.55">“Discipline is remembering what you want.”</p>
+      <footer style="margin-top:10px;font-size:12.5px;color:hsl(var(--muted-foreground))">— pinned above seat 14, Koramangala</footer>
+    </blockquote>
+  </div>
+
+  <div style="flex:1;min-width:340px;display:flex;align-items:center;justify-content:center;padding:clamp(32px,5vw,56px)">
+    <div style="width:100%;max-width:400px">
+      <h2 class="font-serif" style="margin:0;font-size:27px;font-weight:600;letter-spacing:-0.01em">Welcome back</h2>
+      <p style="margin:8px 0 30px;font-size:14px;color:hsl(var(--muted-foreground))">Sign in to your library console.</p>
+
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:7px">Email</label>
+      <div style="display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:11px;background:hsl(var(--card));margin-bottom:18px">
+        <i data-lucide="mail" style="width:17px;height:17px;color:hsl(var(--muted-foreground));flex-shrink:0"></i>
+        <input type="email" value="rohan@koramangalareads.in" style="border:none;background:transparent;outline:none;font-size:14px;color:inherit;width:100%;font-family:inherit">
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+        <label style="font-size:13px;font-weight:600">Password</label>
+        <a href="ForgotPassword.dc.html" class="ink-link" style="font-size:12.5px;font-weight:500">Forgot?</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:9px;height:44px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:11px;background:hsl(var(--card));margin-bottom:18px">
+        <i data-lucide="lock" style="width:17px;height:17px;color:hsl(var(--muted-foreground));flex-shrink:0"></i>
+        <input type="{{ pwType }}" value="quietfocus" style="border:none;background:transparent;outline:none;font-size:14px;color:inherit;width:100%;font-family:inherit;letter-spacing:0.04em">
+        <button onClick="{{ toggleShow }}" style="border:none;background:transparent;cursor:pointer;color:hsl(var(--muted-foreground));display:flex;padding:2px"><i data-lucide="{{ pwIcon }}" style="width:17px;height:17px"></i></button>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;margin-bottom:24px;user-select:none" onClick="{{ toggleKeep }}">
+        <span style="{{ keepBox }}"><sc-if value="{{ keep }}" hint-placeholder-val="{{ true }}"><i data-lucide="check" style="width:13px;height:13px;color:hsl(var(--primary-foreground))"></i></sc-if></span>
+        Keep me signed in
+      </label>
+
+      <a href="Dashboard.dc.html" style="display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:14.5px;font-weight:600;text-decoration:none;transition:transform .12s,background .18s" style-hover="background:hsl(var(--primary)/0.92);transform:translateY(-1px)" style-active="transform:translateY(0)">Sign in<i data-lucide="arrow-right" style="width:16px;height:16px"></i></a>
+
+      <div style="display:flex;align-items:center;gap:12px;margin:22px 0"><div style="flex:1;height:1px;background:hsl(var(--border))"></div><span style="font-size:12px;color:hsl(var(--muted-foreground))">or</span><div style="flex:1;height:1px;background:hsl(var(--border))"></div></div>
+
+      <a href="Dashboard.dc.html" style="display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:11px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:inherit;font-size:14px;font-weight:600;text-decoration:none" style-hover="background:hsl(var(--accent))">
+        <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 4.75c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.46 14.97.5 12 .5A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 6.68 9.14 4.75 12 4.75z"/></svg>
+        Continue with Google
+      </a>
+
+      <p style="margin:26px 0 0;text-align:center;font-size:13px;color:hsl(var(--muted-foreground))">New to Reading Room? <a href="CreateTenant.dc.html" class="ink-link" style="font-weight:600">Create an account</a></p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { show:false, keep:true };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  toggleShow=()=>this.setState(s=>({show:!s.show}));
+  toggleKeep=()=>this.setState(s=>({keep:!s.keep}));
+  renderVals(){
+    const keep=this.state.keep;
+    return {
+      pwType:this.state.show?'text':'password', pwIcon:this.state.show?'eye-off':'eye',
+      keep, toggleShow:this.toggleShow, toggleKeep:this.toggleKeep,
+      keepBox:`display:flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:6px;flex-shrink:0;border:1.5px solid ${keep?'hsl(var(--primary))':'hsl(var(--input))'};background:${keep?'hsl(var(--primary))':'transparent'};transition:all .15s`
+    };
+  }
+}
+</script>
+</body>
+</html>

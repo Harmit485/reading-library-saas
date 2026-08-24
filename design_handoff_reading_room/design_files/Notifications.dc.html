@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="notifications" pageTitle="Notifications" hint-size="100%,100vh">
+<div style="max-width:1200px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:22px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">System</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Notification templates</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Automated messages members receive across WhatsApp, SMS and email.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start">
+    <div class="paper-grain rise-in" style="{{ card }}padding:14px">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:hsl(var(--muted-foreground));padding:6px 10px 10px">Templates</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{ templates }}" as="t" hint-placeholder-count="4">
+          <button onClick="{{ t.click }}" style="{{ t.rowStyle }}">
+            <span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:hsl(var(--accent));color:hsl(var(--primary));flex-shrink:0"><i data-lucide="{{ t.icon }}" style="width:16px;height:16px"></i></span>
+            <div style="flex:1;text-align:left"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div style="font-size:11.5px;color:hsl(var(--muted-foreground))">{{ t.channel }}</div></div>
+            <span style="{{ t.badge }}">{{ t.state }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px">
+        <div><h3 class="font-serif" style="margin:0;font-size:20px;font-weight:600">{{ activeName }}</h3><div style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-top:2px">{{ activeChannel }} · triggers automatically</div></div>
+        <label onClick="{{ toggleEnabled }}" style="display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13px;font-weight:600;user-select:none"><span style="{{ enTrack }}"><span style="{{ enKnob }}"></span></span>Enabled</label>
+      </div>
+      <label style="{{ lbl }}">Subject / heading</label>
+      <input value="{{ activeName }}" style="{{ inp }}margin-bottom:16px">
+      <label style="{{ lbl }}">Message body</label>
+      <textarea onInput="{{ onBody }}" style="{{ inp }}height:120px;padding:11px 13px;resize:vertical;line-height:1.5">{{ body }}</textarea>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 22px">
+        <sc-for list="{{ vars }}" as="v" hint-placeholder-count="6"><button onClick="{{ v.insert }}" style="font-family:monospace;font-size:12px;padding:5px 10px;border:1px solid hsl(var(--border));border-radius:20px;background:hsl(var(--muted)/0.5);color:hsl(var(--primary));cursor:pointer" style-hover="background:hsl(var(--accent))">{{ v.token }}</button></sc-for>
+      </div>
+      <div style="border:1px solid hsl(var(--border));border-radius:12px;background:hsl(var(--muted)/0.4);padding:16px;margin-bottom:22px">
+        <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:10px">Preview</div>
+        <div style="background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:10px;padding:14px;font-size:13.5px;line-height:1.5">{{ preview }}</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button style="display:flex;align-items:center;gap:8px;padding:11px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit" style-hover="background:hsl(var(--accent))"><i data-lucide="send" style="width:15px;height:15px"></i>Send test to me</button>
+        <button style="display:flex;align-items:center;gap:8px;padding:11px 16px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="check" style="width:15px;height:15px"></i>Save template</button>
+      </div>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { active:0, enabled:true, body:'Hi {member_name}, your Kutir {plan} expires on {expiry_date}. Renew via {upi_link} to keep seat {seat}. — Team Kutir' };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const defs=[
+      {name:'Expiry reminder — 7 days',channel:'WhatsApp',icon:'message-circle',on:true},
+      {name:'Expiry reminder — 1 day',channel:'SMS',icon:'smartphone',on:true},
+      {name:'Payment receipt',channel:'WhatsApp',icon:'receipt',on:true},
+      {name:'Overdue nudge (7d)',channel:'Email',icon:'mail',on:false},
+    ];
+    const templates=defs.map((t,i)=>{ const sel=i===this.state.active; const on = i===0? this.state.enabled : t.on;
+      return { ...t, state:on?'On':'Off',
+        badge:`font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:${on?'hsl(var(--success)/0.14)':'hsl(var(--muted))'};color:${on?'hsl(var(--success))':'hsl(var(--muted-foreground))'}`,
+        rowStyle:`display:flex;align-items:center;gap:11px;padding:10px;border-radius:11px;cursor:pointer;font-family:inherit;color:inherit;border:1px solid ${sel?'hsl(var(--primary)/0.3)':'transparent'};background:${sel?'hsl(var(--primary)/0.07)':'transparent'};transition:background .15s`,
+        click:()=>this.setState({active:i}) }; });
+    const active=defs[this.state.active];
+    const varDefs=['{member_name}','{plan}','{seat}','{expiry_date}','{amount}','{receipt_url}','{upi_link}'];
+    const vars=varDefs.map(token=>({ token, insert:()=>this.setState(s=>({body:s.body+' '+token})) }));
+    const preview=this.state.body
+      .replace('{member_name}','Aarav').replace('{plan}','Monthly · Morning').replace('{seat}','A-12')
+      .replace('{expiry_date}','12 Sep 2026').replace('{amount}','₹2,400').replace('{receipt_url}','kutir.in/r/8f2')
+      .replace('{upi_link}','upi://pay?...');
+    const en=this.state.enabled;
+    return { templates, activeName:active.name, activeChannel:active.channel, body:this.state.body, preview, vars,
+      onBody:(e)=>this.setState({body:e.target.value}),
+      toggleEnabled:()=>this.setState(s=>({enabled:!s.enabled})),
+      enTrack:`position:relative;width:40px;height:23px;border-radius:20px;flex-shrink:0;background:${en?'hsl(var(--primary))':'hsl(var(--muted))'};transition:background .2s`,
+      enKnob:`position:absolute;top:2.5px;left:${en?'19px':'2.5px'};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s`,
+      card:'position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:22px',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit' };
+  }
+}
+</script>
+</body>
+</html>

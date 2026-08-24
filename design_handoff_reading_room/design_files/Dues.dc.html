@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="dues" pageTitle="Outstanding dues" hint-size="100%,100vh">
+<div style="max-width:1200px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:22px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Money</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Outstanding dues</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Members with unpaid subscriptions, grouped by how long the balance has been open.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:22px">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+      <div class="paper-grain rise-in" style="{{ t.animStyle }}position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:18px 20px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:10px">{{ t.label }}</div>
+        <div class="font-serif tnum" style="font-size:28px;font-weight:600;color:{{ t.color }}">{{ t.value }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);overflow:hidden">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid hsl(var(--border))">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:720px">
+        <thead><tr style="text-align:left">
+          <th style="{{ th }}">Member</th><th style="{{ th }}">Plan</th><th style="{{ th }}text-align:right">Owed</th><th style="{{ th }}text-align:right">Days overdue</th><th style="{{ th }}">Bucket</th><th style="{{ th }}"></th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+            <tr style="border-top:1px solid hsl(var(--border))">
+              <td style="padding:13px 18px"><div style="display:flex;align-items:center;gap:11px"><span style="{{ r.avatarStyle }}">{{ r.initials }}</span><div><div style="font-size:13.5px;font-weight:600">{{ r.name }}</div><div class="tnum" style="font-size:12px;color:hsl(var(--muted-foreground))">{{ r.id }}</div></div></div></td>
+              <td style="padding:13px 18px;font-size:13px">{{ r.plan }}</td>
+              <td style="padding:13px 18px;text-align:right;font-size:14px;font-weight:600;color:hsl(var(--destructive))" class="tnum">{{ r.owed }}</td>
+              <td style="padding:13px 18px;text-align:right;font-size:13px" class="tnum">{{ r.days }}</td>
+              <td style="padding:13px 18px"><span style="{{ r.bucketStyle }}">{{ r.bucket }}</span></td>
+              <td style="padding:13px 18px;text-align:right"><button style="display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:none;border-radius:9px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="indian-rupee" style="width:14px;height:14px"></i>Record payment</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { filter:'All' };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  inr(n){ const s=Math.round(n).toString(); let l=s.slice(-3),r=s.slice(0,-3); if(r) l=','+l; r=r.replace(/\B(?=(\d{2})+(?!\d))/g,','); return '₹'+r+l; }
+  bucketOf(d){ return d<=30?'0–30 days':d<=60?'31–60 days':'60+ days'; }
+  av(i){ const a=['--chart-1','--chart-2','--chart-4','--chart-5','--ochre']; return a[i%a.length]; }
+  renderVals(){
+    const data=[
+      {name:'Sneha Kulkarni',id:'KTR-0139',plan:'Monthly · Morning',owed:3200,days:12},
+      {name:'Karthik Subramanian',id:'KTR-0136',plan:'Monthly · Night',owed:2400,days:34},
+      {name:'Shreya Nair',id:'KTR-0131',plan:'Monthly · Evening',owed:1600,days:68},
+      {name:'Manish Gupta',id:'KTR-0129',plan:'24×7 Monthly',owed:4200,days:22},
+      {name:'Pooja Shetty',id:'KTR-0126',plan:'Monthly · Morning',owed:2400,days:81},
+    ];
+    const f=this.state.filter;
+    const inRange=(d)=> f==='All' || (f==='0–30'&&d<=30) || (f==='31–60'&&d>30&&d<=60) || (f==='60+'&&d>60);
+    const bucketStyleOf=(d)=>{ const c= d<=30?'--ochre':d<=60?'--warning':'--destructive'; return `font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(${c})/0.14);color:hsl(var(${c}))`; };
+    const rows=data.filter(r=>inRange(r.days)).map((r,i)=>({ ...r, owed:this.inr(r.owed), bucket:this.bucketOf(r.days), bucketStyle:bucketStyleOf(r.days),
+      initials:r.name.split(' ').map(w=>w[0]).slice(0,2).join(''),
+      avatarStyle:`display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;flex-shrink:0;font-size:11.5px;font-weight:600;background:hsl(var(${this.av(i)})/0.16);color:hsl(var(${this.av(i)}))` }));
+    const sum=(pred)=>this.inr(data.filter(r=>pred(r.days)).reduce((a,r)=>a+r.owed,0));
+    const tiles=[
+      {label:'Total outstanding',value:sum(()=>true),color:'hsl(var(--destructive))'},
+      {label:'0–30 days',value:sum(d=>d<=30),color:'hsl(var(--ochre))'},
+      {label:'31–60 days',value:sum(d=>d>30&&d<=60),color:'hsl(var(--warning))'},
+      {label:'60+ days',value:sum(d=>d>60),color:'hsl(var(--destructive))'},
+    ].map((t,i)=>({...t,animStyle:`animation-delay:${i*55}ms;`}));
+    const chips=['All','0–30','31–60','60+'].map(lb=>({label:lb==='All'?'All':lb+' days',onClick:()=>this.setState({filter:lb}),
+      style:`padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid ${f===lb?'hsl(var(--primary))':'hsl(var(--border))'};background:${f===lb?'hsl(var(--primary)/0.10)':'hsl(var(--card))'};color:${f===lb?'hsl(var(--primary))':'hsl(var(--muted-foreground))'}`}));
+    return { tiles, rows, chips, th:'padding:12px 18px;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:hsl(var(--muted-foreground));background:hsl(var(--muted)/0.5);' };
+  }
+}
+</script>
+</body>
+</html>
