@@ -1,0 +1,13 @@
+# Dashboard provisioning: Grafana loads every JSON in /var/lib/grafana/dashboards
+# at startup and keeps it in sync. Dashboards live in git, not in clickops.
+apiVersion: 1
+
+providers:
+  - name: reading-library
+    folder: Reading Library
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

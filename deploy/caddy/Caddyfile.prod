@@ -1,0 +1,25 @@
+# Production Caddyfile for the containerised stack (docker-compose.prod.yml).
+# Caddy terminates TLS and reverse-proxies to the gateway container over the
+# internal compose network. Domain + ACME email come from .env via
+# APP_BASE_DOMAIN / ACME_EMAIL (see .env.example); never bake them into the image.
+#
+# HTTPS is the default so a deploy can't silently ship without it. Automatic
+# Let's Encrypt issuance only succeeds once DNS actually points at this VM.
+
+{$APP_BASE_DOMAIN}, *.{$APP_BASE_DOMAIN} {
+	tls {$ACME_EMAIL}
+	reverse_proxy gateway:8080
+	encode gzip
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Plain HTTP — DNS-not-ready smoke test ONLY. Uncomment to use before DNS is
+# live, and remove again before real traffic hits this box: this block leaves
+# everything (including login credentials) unencrypted.
+# :80 {
+# 	reverse_proxy gateway:8080
+# 	encode gzip
+# }

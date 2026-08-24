@@ -1,0 +1,24 @@
+# Caddy sits in front of the API Gateway and terminates TLS in production. The
+# gateway (Spring Cloud Gateway, :8080) does the routing/auth/rate-limiting;
+# Caddy just handles HTTPS and wildcard tenant subdomains.
+#
+# Each tenant is served at <tenant-slug>.libraryapp.com; the gateway forwards the
+# Host header and the services resolve the tenant from it (see ARCHITECTURE.md).
+
+:80 {
+	# Local dev: gateway runs on the host from Gradle.
+	# Containerised: change to `reverse_proxy gateway:8080`.
+	reverse_proxy host.docker.internal:8080
+
+	encode gzip
+	log {
+		output stdout
+		format json
+	}
+}
+
+# Production template (uncomment and set your domain + email):
+# *.libraryapp.com, libraryapp.com {
+# 	tls you@example.com
+# 	reverse_proxy gateway:8080
+# }

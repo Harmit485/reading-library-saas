@@ -1,0 +1,14 @@
+# Auto-provisioned Grafana datasources — Prometheus for metrics, Loki for logs.
+# Grafana reads this on startup so no manual setup is needed.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
