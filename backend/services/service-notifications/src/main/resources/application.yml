@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: service-notifications
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://root:changeme@localhost:27017/libraryapp_notifications?authSource=admin}
+      auto-index-creation: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Read the envelope as raw JSON and parse it with the shared ObjectMapper —
+      # avoids generic-type/trusted-package pitfalls of typed deserialization.
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    # Producer used only by the dead-letter publisher.
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    listener:
+      ack-mode: record
+
+server:
+  port: ${SERVER_PORT:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+  pattern:
+    level: "%5p [%X{requestId:-},%X{tenantId:-},%X{userId:-}]"
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:change-me-dev-only-secret-change-me-dev-only-32b}
+  notify:
+    whatsapp:
+      enabled: ${WHATSAPP_ENABLED:false}
+      phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+      access-token: ${WHATSAPP_ACCESS_TOKEN:}
+      api-version: ${WHATSAPP_API_VERSION:v20.0}
+      default-country-code: ${WHATSAPP_DEFAULT_COUNTRY_CODE:91}
+    sms:
+      enabled: ${SMS_ENABLED:false}
+    email:
+      enabled: ${NOTIFY_EMAIL_ENABLED:false}
