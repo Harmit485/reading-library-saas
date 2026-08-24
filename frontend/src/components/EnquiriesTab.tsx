@@ -10,11 +10,12 @@ import Icon from './Icon';
 import EmptyState from './EmptyState';
 
 const NEXT: Record<string, string | null> = { NEW: 'CONTACTED', CONTACTED: 'CONVERTED', CONVERTED: null };
-const TONE: Record<string, string> = {
-  NEW: 'bg-indigo-100/70 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300',
-  CONTACTED: 'bg-amber-100/70 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-  CONVERTED: 'bg-emerald-100/70 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-};
+// The real lead lifecycle has three states (no "Lost"), so the board has three columns.
+const COLUMNS = [
+  { key: 'NEW', label: 'New', dot: 'bg-muted-foreground' },
+  { key: 'CONTACTED', label: 'Contacted', dot: 'bg-ochre' },
+  { key: 'CONVERTED', label: 'Converted', dot: 'bg-success' },
+];
 
 /** People who filled the "interested in joining" form on the public page, not
  *  yet registered as members. Advance them (new → contacted → converted) as
@@ -39,35 +40,51 @@ export default function EnquiriesTab() {
       {rows.length === 0 && !leads.isLoading ? (
         <EmptyState icon="leads" title="No enquiries yet" hint="Enquiries submitted from your public page will appear here." />
       ) : (
-        <div className="glass-panel animate-rise divide-y divide-white/40 overflow-hidden dark:divide-white/5">
-          {rows.map((l) => {
-            const next = NEXT[l.status];
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {COLUMNS.map((col) => {
+            const items = rows.filter((l) => l.status === col.key);
             return (
-              <div key={l.id} className="group flex items-center justify-between px-5 py-3">
-                <div className="text-sm">
-                  <span className="font-medium text-slate-800 dark:text-slate-100">{l.name}</span>
-                  <span className="ml-2 text-xs text-slate-400 dark:text-slate-500">{l.mobile}</span>
-                  {l.message && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{l.message}</p>}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`rounded-md px-1.5 py-0.5 text-[11px] ${TONE[l.status] ?? 'bg-slate-200/60 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400'}`}>
-                    {l.status}
+              <div key={col.key} className="rounded-2xl border border-border bg-muted/40 p-3">
+                <div className="mb-2.5 flex items-center justify-between px-1.5">
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <span className={`h-2 w-2 rounded-full ${col.dot}`} />
+                    {col.label}
                   </span>
-                  {next && (
-                    <button
-                      onClick={() => advance.mutate({ id: l.id, status: next })}
-                      className="glass-btn py-1 text-xs"
-                    >
-                      Mark {next.toLowerCase()}
-                    </button>
+                  <span className="text-xs text-muted-foreground">{items.length}</span>
+                </div>
+                <div className="stagger space-y-2">
+                  {items.map((l) => {
+                    const next = NEXT[l.status];
+                    return (
+                      <div key={l.id} className="group glass-panel p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">{l.name}</p>
+                            <p className="text-xs text-muted-foreground">{l.mobile}</p>
+                          </div>
+                          <button
+                            onClick={() => setEditing(l)}
+                            title="Edit enquiry"
+                            className="rounded-lg p-1 text-muted-foreground opacity-0 transition hover:bg-accent hover:text-primary focus:opacity-100 group-hover:opacity-100"
+                          >
+                            <Icon name="edit" size={14} />
+                          </button>
+                        </div>
+                        {l.message && <p className="mt-1.5 text-xs italic text-muted-foreground">{l.message}</p>}
+                        {next && (
+                          <button
+                            onClick={() => advance.mutate({ id: l.id, status: next })}
+                            className="glass-btn mt-2.5 w-full py-1 text-xs"
+                          >
+                            Mark {next.toLowerCase()} →
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {items.length === 0 && (
+                    <p className="px-1 py-6 text-center text-xs text-muted-foreground">Nothing here</p>
                   )}
-                  <button
-                    onClick={() => setEditing(l)}
-                    title="Edit enquiry"
-                    className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-white/70 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-indigo-300"
-                  >
-                    <Icon name="edit" size={15} />
-                  </button>
                 </div>
               </div>
             );

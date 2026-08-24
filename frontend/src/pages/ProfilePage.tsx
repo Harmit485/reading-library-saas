@@ -26,19 +26,21 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <h1 className="page-title">Profile</h1>
-      <p className="page-subtitle mb-5">Your account details and, for owners, your library's own info.</p>
+      <div className="animate-rise mb-6">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">System</div>
+        <h1 className="page-title mt-1.5">Profile &amp; settings</h1>
+        <p className="page-subtitle">Your account details and, for owners, your library's own info.</p>
+      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
           <div className="glass-panel animate-rise p-6">
-            <div className="mb-4 flex items-center gap-4">
+            <h3 className="font-display text-lg font-semibold text-foreground">Owner profile</h3>
+            <div className="mb-4 mt-4 flex items-center gap-4">
               <Avatar name={session?.fullName ?? '?'} size={52} />
               <div>
-                <p className="text-base font-semibold text-slate-800 dark:text-slate-100">
-                  {session?.fullName}
-                </p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">{profile.data?.email}</p>
+                <p className="text-base font-semibold text-foreground">{session?.fullName}</p>
+                <p className="text-sm text-muted-foreground">{profile.data?.email}</p>
               </div>
             </div>
             {profile.isError && (
@@ -48,21 +50,27 @@ export default function ProfilePage() {
           </div>
 
           <div className="glass-panel animate-rise p-6">
-            <h2 className="mb-3 section-title">Change password</h2>
+            <h3 className="font-display text-lg font-semibold text-foreground">Change password</h3>
+            <p className="mt-1 mb-4 text-[12.5px] text-muted-foreground">
+              Choose a phrase only you would recognise
+            </p>
             <ChangePasswordForm />
           </div>
         </div>
 
         {isOwner && (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4">
             <div className="glass-panel animate-rise p-6">
-              <h2 className="mb-3 section-title">Library details</h2>
+              <h3 className="font-display text-lg font-semibold text-foreground">Library details</h3>
+              <p className="mt-1 mb-4 text-[12.5px] text-muted-foreground">
+                Shown on receipts, ID cards, and your public page
+              </p>
               <LibraryDetailsForm />
             </div>
 
             <div className="glass-panel animate-rise p-6">
-              <h2 className="mb-3 section-title">Verification</h2>
-              <p className="mb-4 -mt-2 text-xs text-slate-400 dark:text-slate-500">
+              <h3 className="font-display text-lg font-semibold text-foreground">Verification</h3>
+              <p className="mt-1 mb-4 text-[12.5px] text-muted-foreground">
                 Submit your ID and business documents for the platform to verify your library.
               </p>
               <VerificationForm />
@@ -118,7 +126,7 @@ function PersonalInfoForm({ profile }: { profile: UserProfile }) {
       </div>
 
       {serverError && <p className="field-error">{serverError}</p>}
-      {saved && <p className="text-sm text-emerald-700 dark:text-emerald-300">Saved.</p>}
+      {saved && <p className="text-sm text-success">Saved.</p>}
 
       <button type="submit" disabled={isSubmitting} className="btn-primary">
         {isSubmitting ? 'Saving…' : 'Save changes'}
@@ -183,7 +191,7 @@ function ChangePasswordForm() {
       </div>
 
       {serverError && <p className="field-error">{serverError}</p>}
-      {saved && <p className="text-sm text-emerald-700 dark:text-emerald-300">Password changed.</p>}
+      {saved && <p className="text-sm text-success">Password changed.</p>}
 
       <button type="submit" disabled={isSubmitting} className="btn-primary">
         {isSubmitting ? 'Saving…' : 'Change password'}
@@ -263,7 +271,7 @@ function LibraryDetailsForm() {
               className="h-16 w-16 rounded-xl object-cover"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-white/40 text-xs text-slate-400 dark:bg-white/5">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-muted text-xs text-muted-foreground">
               no logo
             </div>
           )}
@@ -283,12 +291,12 @@ function LibraryDetailsForm() {
           </label>
         </div>
         {logoError && <p className="field-error mt-1">{logoError}</p>}
-        <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           Shown in your sidebar so the app feels like your own library.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 border-t border-white/50 pt-5 dark:border-white/10">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 border-t border-border pt-5">
         <div>
           <label className="label">Library name</label>
           <input className="glass-input" {...register('name')} />
@@ -304,7 +312,7 @@ function LibraryDetailsForm() {
         </div>
 
         {serverError && <p className="field-error">{serverError}</p>}
-        {saved && <p className="text-sm text-emerald-700 dark:text-emerald-300">Saved.</p>}
+        {saved && <p className="text-sm text-success">Saved.</p>}
 
         <button type="submit" disabled={isSubmitting} className="btn-primary">
           {isSubmitting ? 'Saving…' : 'Save library details'}
@@ -315,9 +323,9 @@ function LibraryDetailsForm() {
 }
 
 const STATUS_STYLE: Record<ComplianceSummary['verificationStatus'], string> = {
-  PENDING: 'border-amber-200/60 bg-amber-50/70 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300',
-  VERIFIED: 'border-emerald-200/60 bg-emerald-50/70 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300',
-  REJECTED: 'border-rose-200/60 bg-rose-50/70 text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300',
+  PENDING: 'border-warning/30 bg-warning/15 text-warning',
+  VERIFIED: 'border-success/30 bg-success/15 text-success',
+  REJECTED: 'border-destructive/30 bg-destructive/15 text-destructive',
 };
 
 const idProofSchema = z.object({ idProofNumber: z.string().min(4, 'At least 4 characters') });
@@ -386,7 +394,7 @@ function VerificationForm() {
         {c.verificationStatus === 'PENDING' ? 'Awaiting review' : c.verificationStatus === 'VERIFIED' ? 'Verified' : 'Rejected'}
       </span>
       {c.verificationNote && (
-        <p className="text-sm text-slate-600 dark:text-slate-300">Note from reviewer: {c.verificationNote}</p>
+        <p className="text-sm text-muted-foreground">Note from reviewer: {c.verificationNote}</p>
       )}
 
       <form onSubmit={handleSubmit(onSubmitIdProofNumber)} className="space-y-2">
@@ -403,7 +411,7 @@ function VerificationForm() {
         </div>
         {errors.idProofNumber && <p className="field-error">{errors.idProofNumber.message}</p>}
         {c.idProofNumberMasked && (
-          <p className="text-xs text-slate-400 dark:text-slate-500">On file: {c.idProofNumberMasked}</p>
+          <p className="text-xs text-muted-foreground">On file: {c.idProofNumberMasked}</p>
         )}
       </form>
 
