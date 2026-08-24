@@ -171,8 +171,11 @@ public class DashboardService {
       int percent = activeSeats > 0 ? (int) Math.round(allocated * 100.0 / activeSeats) : 0;
       perShift.add(new ShiftOccupancy(s.id(), s.name(), allocated, activeSeats, percent));
     }
-    long capacity = activeSeats * Math.max(1, shifts.size());
-    int overall = capacity > 0 ? (int) Math.round(totalAllocated * 100.0 / capacity) : 0;
+    // "How full is the hall?" — the seat, not the seat-shift slot, is the unit an
+    // owner thinks in. Dividing by seats x shifts badly understates occupancy,
+    // because one Full Day booking already blocks that seat's morning AND evening.
+    long occupiedSeats = membership.occupiedSeatCount();
+    int overall = activeSeats > 0 ? (int) Math.round(occupiedSeats * 100.0 / activeSeats) : 0;
     return new Occupancy(activeSeats, totalAllocated, overall, perShift);
   }
 
