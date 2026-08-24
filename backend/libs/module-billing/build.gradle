@@ -1,0 +1,8 @@
+// module-billing — payments, receipts, dues, refunds.
+dependencies {
+    api project(':platform-core')
+    implementation project(':events-contract')
+    implementation project(':module-membership')
+    implementation libs.pdfbox           // receipt PDFs
+    testImplementation libs.spring.boot.starter.test
+}
