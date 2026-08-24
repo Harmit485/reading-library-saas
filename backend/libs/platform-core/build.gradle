@@ -1,0 +1,17 @@
+// platform-core — multi-tenancy, security, config framework, audit, common types.
+// Shared library used by every service and domain module. Depends on no domain
+// module and no service.
+dependencies {
+    api libs.spring.boot.starter.web
+    api libs.spring.boot.starter.data.mongodb
+    api libs.spring.boot.starter.data.redis
+    api libs.spring.boot.starter.security
+    api libs.spring.boot.starter.validation
+
+    api libs.jjwt.api
+    runtimeOnly libs.jjwt.impl
+    runtimeOnly libs.jjwt.jackson
+
+    testImplementation libs.spring.boot.starter.test
+    testImplementation libs.archunit.junit5
+}
