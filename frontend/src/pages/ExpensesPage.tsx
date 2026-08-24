@@ -12,6 +12,9 @@ import { SkeletonRows } from '../components/Skeleton';
 import PeriodSelector, { computeRange, defaultPeriod, type PeriodState } from '../components/PeriodSelector';
 import { useTenant } from '../lib/useTenant';
 
+const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const TH = 'bg-muted/50 px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground';
+
 export default function ExpensesPage() {
   const queryClient = useQueryClient();
   const [category, setCategory] = useState('');
@@ -81,150 +84,161 @@ export default function ExpensesPage() {
 
   const rows = expenses.data ?? [];
   const totalApproved = (byCategory.data ?? []).reduce((s, c) => s + c.total, 0);
+  const topCategories = [...(byCategory.data ?? [])].sort((a, b) => b.total - a.total).slice(0, 3);
 
   return (
-    <div>
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+    <div className="flex flex-col lg:h-[calc(100vh-8rem)]">
+      <div className="mb-6 flex shrink-0 flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="page-title">Expenses</h1>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Money</p>
+          <h1 className="page-title mt-1.5">Expenses</h1>
           <p className="page-subtitle">
-            Staff entries can require owner approval; only approved expenses count in reports.
+            What it costs to keep the reading room open — staff entries can require owner approval.
           </p>
         </div>
         <PeriodSelector value={period} onChange={setPeriod} />
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <select
-          className="glass-input w-auto min-w-40"
-          value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
-        >
-          <option value="">All categories</option>
-          {categories.data?.map((c) => (
-            <option key={c.id} value={c.name}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <select
-          className="glass-input w-auto min-w-36"
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          <option value="PENDING">Pending</option>
-          <option value="APPROVED">Approved</option>
-        </select>
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+      {/* Summary tiles — approved totals for the period */}
+      <div className="stagger mb-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <Tile label={`Total · ${range.label}`} value={inr(totalApproved)} tone="primary" />
+        {topCategories.map((c) => (
+          <Tile key={c.category} label={c.category} value={inr(c.total)} />
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          {expenses.isLoading ? (
-            <SkeletonRows />
-          ) : rows.length === 0 ? (
-            <EmptyState
-              icon="expenses"
-              title={filterCategory || filterStatus ? 'No matching expenses' : 'No expenses yet'}
-              hint={
-                filterCategory || filterStatus
-                  ? 'Try a different category, status, or period.'
-                  : 'Record your first expense below.'
-              }
-            />
-          ) : (
-            <div className="glass-panel animate-rise divide-y divide-white/40 overflow-hidden dark:divide-white/5">
-              {rows.map((e) => (
-                <div key={e.id} className="group flex items-center justify-between px-5 py-3">
-                  <div className="text-sm">
-                    <span className="font-medium text-slate-800 dark:text-slate-100">{e.category}</span>
-                    <span className="ml-2 text-xs text-slate-400 dark:text-slate-500">
-                      {e.recordedFor}
-                      {e.note ? ` · ${e.note}` : ''}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">₹{e.amount}</span>
-                    {e.status === 'PENDING' ? (
-                      <button
-                        onClick={() => approve.mutate(e.id)}
-                        className="glass-btn py-1 text-xs text-emerald-700 dark:text-emerald-400"
-                      >
-                        Approve
-                      </button>
-                    ) : (
-                      <span className="rounded-md border border-emerald-200/60 bg-emerald-50/70 px-1.5 py-0.5 text-[11px] text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300">
-                        approved
-                      </span>
-                    )}
-                    <button
-                      onClick={() => setEditing(e)}
-                      title="Edit expense"
-                      className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-white/70 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-indigo-300"
-                    >
-                      <Icon name="edit" size={15} />
-                    </button>
-                  </div>
-                </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[340px_1fr] lg:items-start">
+        {/* Add an expense */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            add.mutate();
+          }}
+          className="glass-panel p-5"
+        >
+          <h3 className="font-display text-lg font-semibold text-foreground">Add an expense</h3>
+          <p className="mb-4 text-xs text-muted-foreground">Log a cost against a category.</p>
+          <label className="label">Category</label>
+          <select className="glass-input mb-3.5" value={category} onChange={(e) => setCategory(e.target.value)}>
+            {categories.data?.map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <label className="label">Amount (₹)</label>
+          <input
+            type="number"
+            min={1}
+            className="glass-input mb-3.5"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            required
+          />
+          <label className="mb-4 flex items-center gap-2 text-sm text-foreground">
+            <input type="checkbox" checked={requireApproval} onChange={(e) => setRequireApproval(e.target.checked)} />
+            Needs owner approval
+          </label>
+          <button type="submit" disabled={add.isPending} className="btn-primary w-full">
+            <Icon name="plus" size={16} /> {add.isPending ? 'Adding…' : 'Add expense'}
+          </button>
+        </form>
+
+        {/* Ledger */}
+        <div className="glass-panel overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2 border-b border-border p-4">
+            <div className="flex flex-1 flex-wrap gap-1.5">
+              <ExpChip active={filterCategory === ''} onClick={() => setFilterCategory('')}>
+                All
+              </ExpChip>
+              {categories.data?.map((c) => (
+                <ExpChip key={c.id} active={filterCategory === c.name} onClick={() => setFilterCategory(c.name)}>
+                  {c.name}
+                </ExpChip>
               ))}
             </div>
-          )}
+            <select
+              className="glass-input w-auto py-1.5 text-sm"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              <option value="">All statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="APPROVED">Approved</option>
+            </select>
+          </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              add.mutate();
-            }}
-            className="glass-panel mt-5 flex flex-wrap items-end gap-3 p-5"
-          >
-            <div>
-              <label className="label">Category</label>
-              <select className="glass-input min-w-40" value={category} onChange={(e) => setCategory(e.target.value)}>
-                {categories.data?.map((c) => (
-                  <option key={c.id} value={c.name}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+          {expenses.isLoading ? (
+            <div className="p-4">
+              <SkeletonRows />
             </div>
-            <div>
-              <label className="label">Amount (₹)</label>
-              <input
-                type="number"
-                min={1}
-                className="glass-input w-32"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
+          ) : rows.length === 0 ? (
+            <div className="p-6">
+              <EmptyState
+                icon="expenses"
+                title={filterCategory || filterStatus ? 'No matching expenses' : 'No expenses yet'}
+                hint={
+                  filterCategory || filterStatus
+                    ? 'Try a different category, status, or period.'
+                    : 'Record your first expense on the left.'
+                }
               />
             </div>
-            <label className="flex items-center gap-2 pb-2 text-sm text-slate-600 dark:text-slate-300">
-              <input type="checkbox" checked={requireApproval} onChange={(e) => setRequireApproval(e.target.checked)} />
-              Needs approval
-            </label>
-            <button type="submit" disabled={add.isPending} className="btn-primary">
-              Add expense
-            </button>
-          </form>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse">
+                <thead>
+                  <tr>
+                    <th className={TH}>Date</th>
+                    <th className={TH}>Category</th>
+                    <th className={TH}>Note</th>
+                    <th className={TH}>Status</th>
+                    <th className={`${TH} text-right`}>Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((e) => (
+                    <tr key={e.id} className="group border-t border-border">
+                      <td className="px-4 py-3 text-[13px] tabular-nums text-muted-foreground">{e.recordedFor}</td>
+                      <td className="px-4 py-3">
+                        <span className="rounded-full bg-muted px-2.5 py-1 text-[11.5px] font-semibold text-muted-foreground">
+                          {e.category}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-[13px] text-muted-foreground">{e.note || '—'}</td>
+                      <td className="px-4 py-3">
+                        {e.status === 'PENDING' ? (
+                          <button
+                            onClick={() => approve.mutate(e.id)}
+                            className="rounded-full bg-warning/15 px-2.5 py-1 text-[11px] font-semibold text-warning transition hover:bg-warning/25"
+                          >
+                            Approve
+                          </button>
+                        ) : (
+                          <span className="rounded-full bg-success/15 px-2.5 py-1 text-[11px] font-semibold text-success">Approved</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <span className="font-semibold tabular-nums text-foreground">{inr(e.amount)}</span>
+                          <button
+                            onClick={() => setEditing(e)}
+                            title="Edit"
+                            className="rounded-lg p-1 text-muted-foreground opacity-0 transition hover:bg-accent hover:text-primary group-hover:opacity-100"
+                          >
+                            <Icon name="edit" size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-
-        <div className="glass-panel animate-rise h-fit p-5">
-          <div className="mb-3 flex items-baseline justify-between">
-            <p className="section-title">By category (approved) · {range.label}</p>
-            <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">₹{totalApproved}</span>
-          </div>
-          <div className="space-y-1.5 text-sm">
-            {(byCategory.data ?? []).map((c) => (
-              <div key={c.category} className="flex justify-between">
-                <span className="text-slate-500 dark:text-slate-400">{c.category}</span>
-                <span className="font-medium text-slate-700 dark:text-slate-200">₹{c.total}</span>
-              </div>
-            ))}
-            {(byCategory.data ?? []).length === 0 && (
-              <p className="text-slate-400 dark:text-slate-500">No approved expenses.</p>
-            )}
-          </div>
-        </div>
+      </div>
       </div>
 
       {editing && (
@@ -241,6 +255,30 @@ export default function ExpensesPage() {
         />
       )}
     </div>
+  );
+}
+
+function Tile({ label, value, tone }: { label: string; value: string; tone?: 'primary' }) {
+  return (
+    <div className="glass-panel hover-lift p-5">
+      <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className={`font-display mt-2 text-[28px] font-semibold leading-none tabular-nums ${tone === 'primary' ? 'text-primary' : 'text-foreground'}`}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function ExpChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold transition ${
+        active ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-muted-foreground hover:bg-accent'
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 
