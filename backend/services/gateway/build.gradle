@@ -1,0 +1,22 @@
+// gateway — reactive API Gateway (Spring Cloud Gateway). Single entry point:
+// routes to the services, validates the JWT signature, and enforces per-tenant
+// + per-IP token-bucket rate limiting in Redis. Intentionally standalone
+// (reactive/WebFlux) — it does NOT depend on platform-core (which is MVC).
+plugins {
+    alias(libs.plugins.spring.boot)
+}
+
+dependencies {
+    implementation libs.spring.cloud.starter.gateway
+    implementation libs.spring.cloud.starter.circuitbreaker.reactor.resilience4j
+    implementation libs.spring.boot.starter.data.redis
+    implementation libs.spring.boot.starter.actuator
+    runtimeOnly libs.micrometer.registry.prometheus
+
+    // Validate JWTs at the edge without pulling in the MVC stack.
+    implementation libs.jjwt.api
+    runtimeOnly libs.jjwt.impl
+    runtimeOnly libs.jjwt.jackson
+
+    testImplementation libs.spring.boot.starter.test
+}

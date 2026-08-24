@@ -1,0 +1,140 @@
+spring:
+  application:
+    name: gateway
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  cloud:
+    gateway:
+      # Bound how long a hung downstream can hold a gateway connection — without
+      # this, a stuck service-core exhausts the gateway's connection pool for
+      # every tenant, not just the one that hit the hang.
+      httpclient:
+        connect-timeout: 5000 # ms
+        response-timeout: 15s
+      # Forward the original Host header so the services can resolve the tenant
+      # from the subdomain (<slug>.libraryapp.com) — wildcard tenant routing.
+      default-filters:
+        - PreserveHostHeader
+        # Retries only GET (the default scope for this filter) — safe to retry
+        # since it's idempotent; POST/PATCH/etc. are never auto-retried here.
+        - name: Retry
+          args:
+            retries: 2
+            methods: GET
+            statuses: BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT
+            backoff:
+              firstBackoff: 50ms
+              maxBackoff: 500ms
+              factor: 2
+      routes:
+        # More specific routes first.
+        - id: analytics
+          uri: ${ANALYTICS_URI:http://localhost:8083}
+          predicates:
+            - Path=/api/analytics/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: analytics
+                fallbackUri: forward:/fallback/analytics
+        - id: notifications
+          uri: ${NOTIFICATIONS_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/notifications/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: notifications
+                fallbackUri: forward:/fallback/notifications
+
+        # Versioned aliases: /api/v1/** strips the "v1" segment and forwards to the
+        # same unversioned backend routes above — the version boundary lives here
+        # at the edge, not in every controller. New clients should call /api/v1/**;
+        # bare /api/** (routes above) stays as a back-compat alias for existing
+        # callers during the migration, not a second permanent contract.
+        # More specific v1 routes must come before the catch-all core-v1 route.
+        - id: analytics-v1
+          uri: ${ANALYTICS_URI:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/analytics/**
+          filters:
+            - RewritePath=/api/v1/analytics/(?<segment>.*), /api/analytics/$\{segment}
+            - name: CircuitBreaker
+              args:
+                name: analytics
+                fallbackUri: forward:/fallback/analytics
+        - id: notifications-v1
+          uri: ${NOTIFICATIONS_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - RewritePath=/api/v1/notifications/(?<segment>.*), /api/notifications/$\{segment}
+            - name: CircuitBreaker
+              args:
+                name: notifications
+                fallbackUri: forward:/fallback/notifications
+        - id: core-v1
+          uri: ${CORE_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/**
+          filters:
+            - RewritePath=/api/v1/(?<segment>.*), /api/$\{segment}
+            - name: CircuitBreaker
+              args:
+                name: core
+                fallbackUri: forward:/fallback/core
+
+        # Everything else goes to the transactional core.
+        - id: core
+          uri: ${CORE_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: core
+                fallbackUri: forward:/fallback/core
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Structured JSON logs, same convention as the MVC services (see platform-core's
+# MdcContextFilter) — human-readable console is the default; ECS JSON in prod via env.
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+
+app:
+  # Default circuit breaker + timeout applied to every route (see
+  # GatewayResilienceConfig) — trips after failure-rate-threshold% of the last
+  # sliding-window-size calls fail (once minimum-number-of-calls is reached),
+  # and stays open for wait-duration-in-open-state-seconds before probing again.
+  resilience:
+    timeout-seconds: ${RESILIENCE_TIMEOUT_SECONDS:15}
+    failure-rate-threshold: ${RESILIENCE_FAILURE_RATE_THRESHOLD:50}
+    wait-duration-in-open-state-seconds: ${RESILIENCE_WAIT_DURATION_SECONDS:10}
+    sliding-window-size: ${RESILIENCE_SLIDING_WINDOW_SIZE:20}
+    minimum-number-of-calls: ${RESILIENCE_MINIMUM_CALLS:10}
+  security:
+    jwt:
+      # Same secret as the services so the gateway can verify signatures at the edge.
+      secret: ${JWT_SECRET:change-me-dev-only-secret-change-me-dev-only-32b}
+  ratelimit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    # capacity = burst; refill-per-sec = sustained rate. Token buckets in Redis.
+    auth-per-ip:      { capacity: 10,  refill-per-sec: 0.2 }   # brute-force surface: ~12/min
+    api-per-ip:       { capacity: 120, refill-per-sec: 20 }
+    api-per-tenant:   { capacity: 600, refill-per-sec: 150 }
