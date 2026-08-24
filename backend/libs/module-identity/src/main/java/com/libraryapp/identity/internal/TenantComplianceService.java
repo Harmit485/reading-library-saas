@@ -28,7 +28,10 @@ public class TenantComplianceService {
   private final AuditService audit;
 
   public TenantComplianceService(
-      TenantRepository tenants, FileStorage fileStorage, FieldCipher fieldCipher, AuditService audit) {
+      TenantRepository tenants,
+      FileStorage fileStorage,
+      FieldCipher fieldCipher,
+      AuditService audit) {
     this.tenants = tenants;
     this.fileStorage = fileStorage;
     this.fieldCipher = fieldCipher;

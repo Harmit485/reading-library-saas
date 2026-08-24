@@ -7,10 +7,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 /**
- * Redis-backed store for {@link Idempotent} replay caching, keyed {@code idem:<tenant>:<path>:<key>}
- * (same {@code prefix:id} colon-namespacing as the rest of the platform's Redis usage). Storing the
- * path in the key means a client reusing the same {@code Idempotency-Key} value across two
- * different endpoints can't collide.
+ * Redis-backed store for {@link Idempotent} replay caching, keyed {@code
+ * idem:<tenant>:<path>:<key>} (same {@code prefix:id} colon-namespacing as the rest of the
+ * platform's Redis usage). Storing the path in the key means a client reusing the same {@code
+ * Idempotency-Key} value across two different endpoints can't collide.
  */
 @Component
 public class IdempotencyKeyStore {
@@ -36,7 +36,8 @@ public class IdempotencyKeyStore {
       return Optional.empty();
     }
     int sep = raw.indexOf('|');
-    return Optional.of(new CachedResponse(Integer.parseInt(raw.substring(0, sep)), raw.substring(sep + 1)));
+    return Optional.of(
+        new CachedResponse(Integer.parseInt(raw.substring(0, sep)), raw.substring(sep + 1)));
   }
 
   public void save(String key, int status, String body) {

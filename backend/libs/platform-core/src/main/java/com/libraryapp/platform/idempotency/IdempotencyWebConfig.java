@@ -4,7 +4,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Registers {@link IdempotencyKeyInterceptor} globally; it no-ops for handlers without {@link Idempotent}. */
+/**
+ * Registers {@link IdempotencyKeyInterceptor} globally; it no-ops for handlers without {@link
+ * Idempotent}.
+ */
 @Configuration
 public class IdempotencyWebConfig implements WebMvcConfigurer {
 

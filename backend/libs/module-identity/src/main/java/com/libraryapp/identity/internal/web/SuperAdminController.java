@@ -53,7 +53,10 @@ public class SuperAdminController {
     var provisioned =
         provisioningService.provision(
             new TenantProvisioningService.NewTenant(
-                request.slug(), request.name(), request.libCode(), request.ownerEmail(),
+                request.slug(),
+                request.name(),
+                request.libCode(),
+                request.ownerEmail(),
                 request.ownerFullName()));
     return new CreateTenantResponse(
         provisioned.tenantId(), provisioned.slug(), provisioned.ownerUserId());

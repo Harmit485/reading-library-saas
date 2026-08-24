@@ -15,7 +15,8 @@ public class UserSelfService {
   private final PasswordEncoder passwordEncoder;
   private final AuditService audit;
 
-  public UserSelfService(UserRepository users, PasswordEncoder passwordEncoder, AuditService audit) {
+  public UserSelfService(
+      UserRepository users, PasswordEncoder passwordEncoder, AuditService audit) {
     this.users = users;
     this.passwordEncoder = passwordEncoder;
     this.audit = audit;

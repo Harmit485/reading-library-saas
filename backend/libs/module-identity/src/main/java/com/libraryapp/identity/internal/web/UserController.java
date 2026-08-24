@@ -33,7 +33,8 @@ public class UserController {
 
   @PutMapping
   public UserSelfService.Profile update(
-      @Valid @RequestBody UpdateProfileRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
+      @Valid @RequestBody UpdateProfileRequest request,
+      @AuthenticationPrincipal AuthenticatedUser user) {
     return userSelfService.updateProfile(user.userId(), request.fullName(), request.phone());
   }
 
@@ -44,7 +45,8 @@ public class UserController {
 
   @PostMapping("/change-password")
   public void changePassword(
-      @Valid @RequestBody ChangePasswordRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
+      @Valid @RequestBody ChangePasswordRequest request,
+      @AuthenticationPrincipal AuthenticatedUser user) {
     userSelfService.changePassword(user.userId(), request.currentPassword(), request.newPassword());
   }
 }

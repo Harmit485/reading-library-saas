@@ -13,14 +13,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Super-admin review of a tenant's owner identity/legal-document verification. Separate from
- * {@link SuperAdminController} (tenant provisioning) for the same reason {@code
- * MemberMediaController} is split from {@code MembershipController} — distinct responsibility,
- * same controller family.
+ * Super-admin review of a tenant's owner identity/legal-document verification. Separate from {@link
+ * SuperAdminController} (tenant provisioning) for the same reason {@code MemberMediaController} is
+ * split from {@code MembershipController} — distinct responsibility, same controller family.
  */
 @RestController
 public class SuperAdminComplianceController {
@@ -47,14 +45,18 @@ public class SuperAdminComplianceController {
   @PreAuthorize("hasRole(T(com.libraryapp.platform.security.Roles).SUPER_ADMIN)")
   public ResponseEntity<byte[]> idProofFile(@PathVariable String tenantId) {
     var f = complianceService.idProofFileBytes(tenantId);
-    return ResponseEntity.ok().contentType(MediaType.parseMediaType(f.contentType())).body(f.content());
+    return ResponseEntity.ok()
+        .contentType(MediaType.parseMediaType(f.contentType()))
+        .body(f.content());
   }
 
   @GetMapping("/api/admin/tenants/{tenantId}/compliance/business-doc")
   @PreAuthorize("hasRole(T(com.libraryapp.platform.security.Roles).SUPER_ADMIN)")
   public ResponseEntity<byte[]> businessDoc(@PathVariable String tenantId) {
     var f = complianceService.businessDocBytes(tenantId);
-    return ResponseEntity.ok().contentType(MediaType.parseMediaType(f.contentType())).body(f.content());
+    return ResponseEntity.ok()
+        .contentType(MediaType.parseMediaType(f.contentType()))
+        .body(f.content());
   }
 
   /** Audited reveal of a tenant owner's full ID number, for the platform reviewer. */
