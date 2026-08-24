@@ -1,0 +1,6 @@
+// module-expenses — expenses, vendors, recurring expenses.
+dependencies {
+    api project(':platform-core')
+    implementation project(':events-contract')
+    testImplementation libs.spring.boot.starter.test
+}
