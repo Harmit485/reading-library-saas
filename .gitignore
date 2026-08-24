@@ -31,3 +31,11 @@ Thumbs.db
 
 # Docker volumes / local data
 docker-data/
+
+# Local safety-net snapshots (not project source)
+.backups/
+
+# Seed-data tooling: regeneratable caches, not the scripts/data themselves
+.seed/cache/
+.seed/__pycache__/
+**/__pycache__/
