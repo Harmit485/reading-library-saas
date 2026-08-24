@@ -3,7 +3,9 @@ package com.libraryapp.library.internal;
 import com.libraryapp.platform.common.ApiException;
 import com.libraryapp.platform.tenant.TenantContext;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 
 /**
@@ -165,6 +167,71 @@ public class RoomService {
       seat.setLocker(u.locker());
     }
     return seats.save(seat);
+  }
+
+  /** Cap on how many seats a single "add seats" request may append. */
+  private static final int MAX_SEATS_PER_ADD = 200;
+
+  /**
+   * Append {@code count} seats to a room as new rows at the bottom of the grid. Existing seats,
+   * their numbers, and allocations are untouched; new seats continue the numbering after the
+   * current count (skipping any number already taken by a renamed seat) and are laid out
+   * left-to-right in fresh rows sized to the room's column count.
+   */
+  public List<Seat> addSeats(String roomId, int count) {
+    if (count <= 0) {
+      throw ApiException.badRequest("count must be positive");
+    }
+    if (count > MAX_SEATS_PER_ADD) {
+      throw ApiException.badRequest("cannot add more than " + MAX_SEATS_PER_ADD + " seats at once");
+    }
+    Room room = get(roomId);
+    int cols = Math.max(1, room.getCols());
+
+    List<List<CellType>> layout = new ArrayList<>();
+    if (room.getLayout() != null) {
+      for (List<CellType> row : room.getLayout()) {
+        layout.add(new ArrayList<>(row));
+      }
+    }
+
+    List<Seat> existing = seatsOf(roomId);
+    Set<String> usedNumbers = new HashSet<>();
+    for (Seat s : existing) {
+      usedNumbers.add(s.getSeatNumber());
+    }
+
+    List<Seat> batch = new ArrayList<>();
+    int next = existing.size();
+    int placed = 0;
+    int r = layout.size();
+    while (placed < count) {
+      List<CellType> row = new ArrayList<>();
+      for (int c = 0; c < cols; c++) {
+        if (placed < count) {
+          row.add(CellType.SEAT);
+          next++;
+          String number = String.valueOf(next);
+          while (usedNumbers.contains(number)) {
+            next++;
+            number = String.valueOf(next);
+          }
+          usedNumbers.add(number);
+          batch.add(new Seat(room.getId(), r, c, number));
+          placed++;
+        } else {
+          row.add(CellType.BLOCKED);
+        }
+      }
+      layout.add(row);
+      r++;
+    }
+
+    room.setRows(layout.size());
+    room.setLayout(layout);
+    rooms.save(room);
+    seats.saveAll(batch);
+    return seatsOf(roomId);
   }
 
   /** If no explicit layout was given, treat the whole grid as seats. */

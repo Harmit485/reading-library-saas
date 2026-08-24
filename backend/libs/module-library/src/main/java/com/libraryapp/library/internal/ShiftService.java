@@ -13,9 +13,11 @@ import org.springframework.stereotype.Service;
 public class ShiftService {
 
   private final ShiftRepository shifts;
+  private final PlanRepository plans;
 
-  public ShiftService(ShiftRepository shifts) {
+  public ShiftService(ShiftRepository shifts, PlanRepository plans) {
     this.shifts = shifts;
+    this.plans = plans;
   }
 
   public record CreateShiftResult(Shift shift, List<String> overlapsWith) {}
@@ -51,5 +53,21 @@ public class ShiftService {
     shift.setStartMinute(start);
     shift.setEndMinute(end);
     return shifts.save(shift);
+  }
+
+  /**
+   * Delete a shift. Blocked while any plan still references it, so plans never point at a shift
+   * that no longer exists (existing subscriptions snapshot their own timing and are unaffected).
+   */
+  public void delete(String id) {
+    String tenant = TenantContext.require();
+    Shift shift = shifts.findById(id).orElseThrow(() -> ApiException.notFound("Shift not found"));
+    long inUse =
+        plans.findByTenantId(tenant).stream().filter(p -> id.equals(p.getShiftId())).count();
+    if (inUse > 0) {
+      throw ApiException.conflict(
+          "This shift is used by " + inUse + " plan(s) — delete or reassign those plans first.");
+    }
+    shifts.delete(shift);
   }
 }
