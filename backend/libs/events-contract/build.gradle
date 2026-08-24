@@ -1,0 +1,7 @@
+// events-contract — the shared Kafka contract: event payload records, topic
+// names, the EventEnvelope, and the DomainEventPublisher port. Deliberately
+// dependency-light so every service and domain module can depend on it without
+// pulling in a framework. Producers and consumers agree on THIS package only.
+dependencies {
+    testImplementation libs.spring.boot.starter.test
+}
