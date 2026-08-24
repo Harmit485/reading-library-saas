@@ -55,48 +55,70 @@ export default function CreateTenantPage() {
   );
 
   return (
-    <div>
-      <h1 className="mb-1 text-xl font-semibold dark:text-slate-100">Onboard a tenant</h1>
-      <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-        Creates the library and seeds default field configs. The owner sets their own password —
-        no password is entered here.
-      </p>
+    <div className="mx-auto max-w-3xl">
+      <header className="mb-6 animate-rise">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Super-admin</p>
+        <h1 className="page-title mt-1.5">Create a library tenant</h1>
+        <p className="page-subtitle">Onboard a new reading library onto the platform.</p>
+      </header>
 
       {created && (
-        <div className="mb-6 rounded-xl border border-emerald-200/60 bg-emerald-50/70 p-4 text-sm backdrop-blur dark:bg-emerald-500/15 dark:border-emerald-500/20">
-          <p className="font-medium text-emerald-800 dark:text-emerald-300">Tenant created ✓</p>
-          <p className="text-emerald-700 dark:text-emerald-300">
+        <div className="mb-6 animate-rise rounded-xl border border-success/25 bg-success/15 p-4 text-sm">
+          <p className="font-medium text-success">Tenant created ✓</p>
+          <p className="text-success">
             slug <code>{created.slug}</code> · tenantId <code>{created.tenantId}</code>
           </p>
-          <p className="mt-1 text-emerald-700 dark:text-emerald-300">
+          <p className="mt-1 text-success">
             An invite email was sent to the owner with a link to set their password.
           </p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="glass-panel animate-rise space-y-4 p-6">
-        <div className="grid grid-cols-2 gap-4">
-          {field('slug', 'Slug (subdomain)')}
-          {field('libCode', 'Library code')}
-        </div>
-        {field('name', 'Library name')}
-        <div className="border-t border-white/50 dark:border-white/10 pt-4">
-          <p className="mb-3 section-title">Owner account</p>
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <section className="glass-panel animate-rise p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
+              1
+            </span>
+            <h3 className="font-display text-lg font-semibold text-foreground">Library</h3>
+          </div>
+          <div className="space-y-4">
+            {field('name', 'Library name')}
+            <div className="grid grid-cols-2 gap-4">
+              {field('slug', 'Subdomain')}
+              {field('libCode', 'Library code')}
+            </div>
+          </div>
+        </section>
+
+        <section className="glass-panel animate-rise p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
+              2
+            </span>
+            <h3 className="font-display text-lg font-semibold text-foreground">Owner</h3>
+          </div>
           <div className="space-y-4">
             {field('ownerFullName', 'Owner name')}
             {field('ownerEmail', 'Owner email', 'email')}
           </div>
-        </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Creates the library and seeds default field configs. The owner sets their own password —
+            no password is entered here.
+          </p>
+        </section>
 
         {serverError && (
-          <div className="rounded-xl border border-rose-200/60 bg-rose-50/70 px-3 py-2 text-sm text-rose-700 backdrop-blur dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/20">
+          <div className="rounded-xl border border-destructive/25 bg-destructive/15 px-3 py-2 text-sm text-destructive">
             {serverError}
           </div>
         )}
 
-        <button type="submit" disabled={isSubmitting} className="btn-primary">
-          {isSubmitting ? 'Creating…' : 'Create tenant'}
-        </button>
+        <div className="flex justify-end">
+          <button type="submit" disabled={isSubmitting} className="btn-primary">
+            {isSubmitting ? 'Creating…' : 'Create tenant'}
+          </button>
+        </div>
       </form>
     </div>
   );

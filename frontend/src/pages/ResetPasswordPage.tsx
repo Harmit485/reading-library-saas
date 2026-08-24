@@ -17,6 +17,26 @@ const schema = z
   });
 type FormValues = z.infer<typeof schema>;
 
+const STRENGTH = [
+  { label: '', bar: 'bg-muted' },
+  { label: 'Too short', bar: 'bg-destructive' },
+  { label: 'Weak', bar: 'bg-destructive' },
+  { label: 'Fair', bar: 'bg-warning' },
+  { label: 'Good', bar: 'bg-ochre' },
+  { label: 'Strong', bar: 'bg-success' },
+];
+
+/** Length + case + digit + symbol → 0–5 (0 empty, 1 too-short, 2 weak … 5 strong). */
+function scorePassword(pw: string): number {
+  if (!pw) return 0;
+  if (pw.length < 8) return 1;
+  let s = 2;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
+  if (/\d/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  return Math.min(s, 5);
+}
+
 /**
  * Handles both "forgot password" and tenant-owner invite links — the backend token is the same
  * shape either way (see AuthController#resetPassword), so one page covers both.
@@ -28,10 +48,16 @@ export default function ResetPasswordPage() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
   const [serverError, setServerError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [show, setShow] = useState(false);
+
+  const pw = watch('newPassword') ?? '';
+  const score = scorePassword(pw);
+  const filledBars = [0, 1, 1, 2, 3, 4][score];
 
   const onSubmit = async (values: FormValues) => {
     setServerError(null);
@@ -51,40 +77,71 @@ export default function ResetPasswordPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm animate-scale-in">
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-xl shadow-indigo-500/30">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-paper-lg">
             <Icon name="book" size={26} />
           </span>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-800 dark:text-slate-100">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
             Set your password
           </h1>
         </div>
 
         <div className="glass-panel p-7">
           {!token ? (
-            <p className="text-sm text-rose-600 dark:text-rose-400">
+            <p className="text-sm text-destructive">
               This link is missing its token. Request a new one from the sign-in page.
             </p>
           ) : done ? (
-            <p className="text-sm text-emerald-700 dark:text-emerald-300">
-              Password set. Taking you to sign in…
-            </p>
+            <div className="flex flex-col items-center gap-3 py-2 text-center">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-success/15 text-success">
+                <Icon name="check" size={22} />
+              </span>
+              <p className="text-sm text-foreground">Password updated. Taking you to sign in…</p>
+            </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label className="label">New password</label>
-                <input
-                  type="password"
-                  className="glass-input"
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  {...register('newPassword')}
-                />
+                <div className="relative">
+                  <input
+                    type={show ? 'text' : 'password'}
+                    className="glass-input pr-10"
+                    autoComplete="new-password"
+                    placeholder="••••••••"
+                    {...register('newPassword')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShow((s) => !s)}
+                    aria-label={show ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground transition hover:text-foreground"
+                  >
+                    <Icon name={show ? 'eyeOff' : 'eye'} size={16} />
+                  </button>
+                </div>
+                {/* Live strength meter */}
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="flex flex-1 gap-1">
+                    {[1, 2, 3, 4].map((i) => (
+                      <span
+                        key={i}
+                        className={`h-1 flex-1 rounded-full transition-colors ${
+                          i <= filledBars ? STRENGTH[score].bar : 'bg-muted'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  {STRENGTH[score].label && (
+                    <span className="w-14 text-right text-[11px] font-medium text-muted-foreground">
+                      {STRENGTH[score].label}
+                    </span>
+                  )}
+                </div>
                 {errors.newPassword && <p className="field-error">{errors.newPassword.message}</p>}
               </div>
               <div>
                 <label className="label">Confirm password</label>
                 <input
-                  type="password"
+                  type={show ? 'text' : 'password'}
                   className="glass-input"
                   autoComplete="new-password"
                   placeholder="••••••••"
@@ -96,7 +153,7 @@ export default function ResetPasswordPage() {
               </div>
 
               {serverError && (
-                <div className="rounded-xl border border-rose-200/60 bg-rose-50/70 px-3 py-2 text-sm text-rose-700 backdrop-blur dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive backdrop-blur">
                   {serverError}
                 </div>
               )}
@@ -108,8 +165,8 @@ export default function ResetPasswordPage() {
           )}
         </div>
 
-        <p className="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
-          <Link to="/login" className="font-medium text-indigo-600 dark:text-indigo-400">
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          <Link to="/login" className="ink-link font-medium text-primary">
             Back to sign in
           </Link>
         </p>

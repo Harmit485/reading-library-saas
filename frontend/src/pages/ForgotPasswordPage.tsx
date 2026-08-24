@@ -15,6 +15,7 @@ export default function ForgotPasswordPage() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
   const [sent, setSent] = useState(false);
@@ -30,29 +31,47 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm animate-scale-in">
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-xl shadow-indigo-500/30">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-paper-lg">
             <Icon name="book" size={26} />
           </span>
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-800 dark:text-slate-100">
-            Forgot password
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-            We'll email you a link to set a new one.
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ochre">
+            Reading Room
           </p>
+          <h1 className="font-display mt-1.5 text-3xl font-semibold tracking-tight text-foreground">
+            Reset your password
+          </h1>
         </div>
 
         <div className="glass-panel p-7">
           {sent ? (
-            <div className="space-y-4 text-center">
-              <p className="text-sm text-slate-600 dark:text-slate-300">
-                If an account exists for that email, a reset link is on its way. Check your inbox.
+            <div className="flex flex-col items-center gap-3 py-2 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success/15 text-success">
+                <Icon name="check" size={26} />
+              </span>
+              <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
+                Check your inbox
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                If an account exists for that email, a reset link is on its way. It expires in 30
+                minutes.
               </p>
-              <Link to="/login" className="btn-primary inline-block w-full">
-                Back to sign in
-              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  reset();
+                  setSent(false);
+                }}
+                className="ink-link mt-1 text-sm font-medium text-muted-foreground"
+              >
+                Use a different email
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Enter the email tied to your library and we'll send a secure link to set a new
+                password.
+              </p>
               <div>
                 <label className="label">Email</label>
                 <input
@@ -71,9 +90,9 @@ export default function ForgotPasswordPage() {
           )}
         </div>
 
-        <p className="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
-          <Link to="/login" className="font-medium text-indigo-600 dark:text-indigo-400">
-            Back to sign in
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          <Link to="/login" className="ink-link font-medium text-primary">
+            ← Back to sign in
           </Link>
         </p>
       </div>
