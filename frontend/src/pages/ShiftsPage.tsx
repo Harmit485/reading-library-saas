@@ -16,6 +16,11 @@ const toMinutes = (hhmm: string) => {
 };
 const toHHMM = (mins: number) =>
   `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
+const durationLabel = (s: { startMinute: number; endMinute: number }) => {
+  let d = s.endMinute - s.startMinute;
+  if (d <= 0) d += 1440; // overnight shift
+  return `${Math.round(d / 60)}h`;
+};
 
 interface CreateShiftResult {
   shift: Shift;
@@ -24,10 +29,7 @@ interface CreateShiftResult {
 
 export default function ShiftsPage() {
   const queryClient = useQueryClient();
-  const [name, setName] = useState('');
-  const [start, setStart] = useState('06:00');
-  const [end, setEnd] = useState('14:00');
-  const [overlaps, setOverlaps] = useState<string[] | null>(null);
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Shift | null>(null);
 
   const shiftsQuery = useQuery({
@@ -35,103 +37,73 @@ export default function ShiftsPage() {
     queryFn: async () => (await api.get<Shift[]>('/api/shifts')).data,
   });
 
-  const createShift = useMutation({
-    mutationFn: async () =>
-      (
-        await api.post<CreateShiftResult>('/api/shifts', {
-          name,
-          startMinute: toMinutes(start),
-          endMinute: toMinutes(end),
-        })
-      ).data,
-    onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ['shifts'] });
-      setName('');
-      setOverlaps(res.overlapsWith);
-    },
-  });
-
   const shifts = shiftsQuery.data ?? [];
 
   return (
-    <div>
-      <h1 className="page-title">Shifts</h1>
-      <p className="page-subtitle mb-5">
-        Time bands members can subscribe to. Overlaps are allowed (a full-day shift overlaps its
-        sub-shifts) but flagged.
-      </p>
+    <div className="flex flex-col lg:h-[calc(100vh-8rem)]">
+      <div className="mb-5 flex shrink-0 flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Library</p>
+          <h1 className="page-title mt-1.5">Shifts</h1>
+          <p className="page-subtitle max-w-xl">
+            Time windows members can book. A single seat can serve different members across shifts —
+            overlaps are allowed (a full-day shift overlaps its sub-shifts) but flagged.
+          </p>
+        </div>
+        <button onClick={() => setAdding(true)} className="btn-primary shrink-0">
+          <Icon name="plus" size={16} /> Add shift
+        </button>
+      </div>
 
-      <div className="stagger space-y-2">
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shiftsQuery.isLoading && <SkeletonRows count={3} />}
         {shifts.map((s) => (
-          <div key={s.id} className="glass-panel hover-lift group flex items-center justify-between gap-2 p-4">
-            <span className="font-medium text-slate-800 dark:text-slate-100">{s.name}</span>
-            <div className="flex items-center gap-2">
-              <span className="rounded-md border border-white/60 bg-white/50 px-2 py-0.5 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
-                {toHHMM(s.startMinute)} – {toHHMM(s.endMinute)}
+          <div key={s.id} className="glass-panel hover-lift flex flex-col p-5">
+            <div className="mb-6 flex items-start justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-ochre/15 text-ochre">
+                <Icon name="shifts" size={20} />
               </span>
-              <button
-                onClick={() => setEditing(s)}
-                title="Edit shift"
-                className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-white/70 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-indigo-300"
-              >
-                <Icon name="edit" size={15} />
-              </button>
+              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground">
+                {durationLabel(s)}
+              </span>
             </div>
+            <div className="font-display text-[19px] font-semibold text-foreground">{s.name}</div>
+            <div className="mt-1 text-sm tabular-nums text-muted-foreground">
+              {toHHMM(s.startMinute)} – {toHHMM(s.endMinute)}
+            </div>
+            <div className="my-4 h-px bg-border" />
+            <button
+              onClick={() => setEditing(s)}
+              className="ink-link inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-primary"
+            >
+              <Icon name="edit" size={14} /> Edit
+            </button>
           </div>
         ))}
         {shifts.length === 0 && !shiftsQuery.isLoading && (
-          <EmptyState icon="shifts" title="No shifts yet" hint="Add a shift below to define subscribable time bands." />
+          <div className="sm:col-span-2 lg:col-span-3">
+            <EmptyState
+              icon="shifts"
+              title="No shifts yet"
+              hint="Use “Add shift” to define subscribable time bands."
+              action={
+                <button onClick={() => setAdding(true)} className="btn-primary">
+                  <Icon name="plus" size={16} /> Add shift
+                </button>
+              }
+            />
+          </div>
         )}
       </div>
+      </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          createShift.mutate();
-        }}
-        className="glass-panel mt-5 space-y-3 p-5"
-      >
-        <p className="section-title">Add a shift</p>
-        {overlaps && overlaps.length > 0 && (
-          <div className="rounded-xl border border-amber-200/60 bg-amber-50/70 px-3 py-2 text-sm text-amber-800 backdrop-blur dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-300">
-            Created, but overlaps with: {overlaps.join(', ')}
-          </div>
-        )}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="col-span-1">
-            <label className="label">Name</label>
-            <input
-              className="glass-input"
-              placeholder="Night"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <label className="label">Start</label>
-            <input
-              type="time"
-              className="glass-input"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="label">End</label>
-            <input
-              type="time"
-              className="glass-input"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-            />
-          </div>
-        </div>
-        <button type="submit" disabled={createShift.isPending} className="btn-primary">
-          {createShift.isPending ? 'Adding…' : 'Add shift'}
-        </button>
-      </form>
+      {adding && (
+        <AddShiftModal
+          onClose={() => setAdding(false)}
+          onCreated={() => queryClient.invalidateQueries({ queryKey: ['shifts'] })}
+        />
+      )}
 
       {editing && (
         <ShiftEditModal
@@ -141,6 +113,11 @@ export default function ShiftsPage() {
             queryClient.setQueryData<Shift[]>(['shifts'], (old) =>
               (old ?? []).map((s) => (s.id === updated.id ? updated : s)),
             );
+            setEditing(null);
+          }}
+          onDeleted={(id) => {
+            queryClient.setQueryData<Shift[]>(['shifts'], (old) => (old ?? []).filter((s) => s.id !== id));
+            queryClient.invalidateQueries({ queryKey: ['shifts'] });
             setEditing(null);
           }}
         />
@@ -161,8 +138,28 @@ const shiftSchema = z
   });
 type ShiftForm = z.infer<typeof shiftSchema>;
 
-function ShiftEditModal({ shift, onClose, onSaved }: { shift: Shift; onClose: () => void; onSaved: (s: Shift) => void }) {
+function ShiftEditModal({
+  shift,
+  onClose,
+  onSaved,
+  onDeleted,
+}: {
+  shift: Shift;
+  onClose: () => void;
+  onSaved: (s: Shift) => void;
+  onDeleted: (id: string) => void;
+}) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const del = useMutation({
+    mutationFn: async () => api.delete(`/api/shifts/${shift.id}`),
+    onSuccess: () => onDeleted(shift.id),
+    onError: (e) => {
+      const body = (e as { response?: { data?: ApiErrorBody } }).response?.data;
+      setServerError(body?.message ?? 'Could not delete this shift');
+      setConfirmDelete(false);
+    },
+  });
   const {
     register,
     handleSubmit,
@@ -204,6 +201,19 @@ function ShiftEditModal({ shift, onClose, onSaved }: { shift: Shift; onClose: ()
       onClose={onClose}
       footer={
         <>
+          {confirmDelete ? (
+            <div className="mr-auto flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Delete this shift?</span>
+              <button onClick={() => del.mutate()} disabled={del.isPending} className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground transition hover:bg-destructive/90">
+                {del.isPending ? 'Deleting…' : 'Yes, delete'}
+              </button>
+              <button onClick={() => setConfirmDelete(false)} className="glass-btn py-1.5 text-xs">Cancel</button>
+            </div>
+          ) : (
+            <button onClick={() => { setServerError(null); setConfirmDelete(true); }} className="mr-auto inline-flex items-center gap-1.5 text-sm font-semibold text-destructive transition hover:opacity-80">
+              <Icon name="close" size={15} /> Delete
+            </button>
+          )}
           <button onClick={onClose} className="glass-btn">Cancel</button>
           <button form="shift-edit" type="submit" disabled={save.isPending || !isDirty} className="btn-primary">
             {save.isPending ? 'Saving…' : 'Save changes'}
@@ -231,6 +241,75 @@ function ShiftEditModal({ shift, onClose, onSaved }: { shift: Shift; onClose: ()
             <label className="label">End</label>
             <input type="time" className="glass-input" {...register('end')} />
             {errors.end && <p className="field-error">{errors.end.message}</p>}
+          </div>
+        </div>
+        {serverError && <p className="field-error">{serverError}</p>}
+      </form>
+    </Modal>
+  );
+}
+
+function AddShiftModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const [name, setName] = useState('');
+  const [start, setStart] = useState('06:00');
+  const [end, setEnd] = useState('14:00');
+  const [overlaps, setOverlaps] = useState<string[] | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const create = useMutation({
+    mutationFn: async () =>
+      (await api.post<CreateShiftResult>('/api/shifts', { name, startMinute: toMinutes(start), endMinute: toMinutes(end) })).data,
+    onSuccess: (res) => {
+      onCreated();
+      setName('');
+      setOverlaps(res.overlapsWith);
+      if (!res.overlapsWith || res.overlapsWith.length === 0) onClose();
+    },
+    onError: (e) => {
+      const body = (e as { response?: { data?: ApiErrorBody } }).response?.data;
+      setServerError(body?.message ?? 'Could not add shift');
+    },
+  });
+
+  return (
+    <Modal
+      title="Add a shift"
+      onClose={onClose}
+      footer={
+        <>
+          <button onClick={onClose} className="glass-btn">Close</button>
+          <button form="add-shift" type="submit" disabled={create.isPending} className="btn-primary">
+            {create.isPending ? 'Adding…' : 'Add shift'}
+          </button>
+        </>
+      }
+    >
+      <form
+        id="add-shift"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setServerError(null);
+          create.mutate();
+        }}
+        className="space-y-3"
+      >
+        {overlaps && overlaps.length > 0 && (
+          <div className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
+            Created, but overlaps with: {overlaps.join(', ')}. Add another or close.
+          </div>
+        )}
+        <div>
+          <label className="label">Name</label>
+          <input className="glass-input" placeholder="Night" value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="label">Start</label>
+            <input type="time" className="glass-input" value={start} onChange={(e) => setStart(e.target.value)} />
+          </div>
+          <div>
+            <label className="label">End</label>
+            <input type="time" className="glass-input" value={end} onChange={(e) => setEnd(e.target.value)} />
           </div>
         </div>
         {serverError && <p className="field-error">{serverError}</p>}

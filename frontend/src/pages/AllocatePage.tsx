@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
-import type { MemberCategory, MemberDetail, Plan, Room, Seat, SeatAvailability, Shift } from '../lib/types';
-import Icon from '../components/Icon';
-import ScrollArea from '../components/ScrollArea';
+import type {
+  MemberCategory,
+  MemberDetail,
+  Plan,
+  Room,
+  Seat,
+  SeatAvailability,
+  Shift,
+  Subscription,
+} from '../lib/types';
+import Avatar from '../components/Avatar';
+import Icon, { type IconName } from '../components/Icon';
 
 type CellStatus = 'AVAILABLE' | 'OCCUPIED' | 'MAINTENANCE' | 'INACTIVE' | 'UNCHECKED';
 
@@ -16,24 +25,25 @@ interface SeatCell {
 }
 
 const STATUS_STYLE: Record<CellStatus, string> = {
-  AVAILABLE:
-    'border-emerald-300/70 bg-emerald-100/70 text-emerald-700 hover:ring-2 hover:ring-emerald-300 cursor-pointer dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200',
-  OCCUPIED:
-    'border-rose-300/60 bg-rose-100/70 text-rose-600 cursor-not-allowed dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200',
-  MAINTENANCE:
-    'border-amber-300/60 bg-amber-100/60 text-amber-700 cursor-not-allowed dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200',
-  INACTIVE:
-    'border-slate-300/60 bg-slate-200/50 text-slate-400 cursor-not-allowed dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-500',
-  UNCHECKED:
-    'border-slate-200/60 bg-white/50 text-slate-400 cursor-not-allowed dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-500',
+  AVAILABLE: 'cursor-pointer border-success/40 bg-success/10 text-success hover:bg-success/20',
+  OCCUPIED: 'cursor-not-allowed border-destructive/25 bg-destructive/10 text-destructive',
+  MAINTENANCE: 'cursor-not-allowed border-warning/40 bg-warning/12 text-warning',
+  INACTIVE: 'cursor-not-allowed border-border bg-muted text-muted-foreground',
+  UNCHECKED: 'cursor-not-allowed border-dashed border-border bg-background text-muted-foreground',
 };
 
-const GENDER_LABEL: Record<string, string> = { LADIES: 'Ladies only', GENTS: 'Gents only', ANY: 'Any gender' };
+const SEAT_ICON: Record<CellStatus, IconName> = {
+  AVAILABLE: 'allocate',
+  OCCUPIED: 'user',
+  MAINTENANCE: 'alertCircle',
+  INACTIVE: 'close',
+  UNCHECKED: 'allocate',
+};
 
 const CATEGORY_TONE: Record<MemberCategory, string> = {
-  CURRENT: 'border-emerald-200/60 bg-emerald-50/70 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300',
-  WAITING: 'border-amber-200/60 bg-amber-50/70 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300',
-  PAST: 'border-slate-200/60 bg-slate-100/70 text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-400',
+  CURRENT: 'bg-success/15 text-success',
+  WAITING: 'bg-ochre/15 text-ochre',
+  PAST: 'bg-muted text-muted-foreground',
 };
 
 function matchesQuery(m: MemberDetail, query: string): boolean {
@@ -46,8 +56,29 @@ function matchesQuery(m: MemberDetail, query: string): boolean {
   );
 }
 
+function StatPill({ dot, label, value }: { dot: string; label: string; value: number }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[12px] font-semibold text-muted-foreground">
+      <span className={`h-2 w-2 rounded-full ${dot}`} /> {value} {label}
+    </span>
+  );
+}
+
+/** What the owner is doing: seating someone new, or moving someone already seated. */
+type Mode = 'allocate' | 'transfer';
+
+/** The seat a transfer is moving away from, plus the subscription that holds it. */
+interface TransferOrigin {
+  subscriptionId: string;
+  seatId: string;
+  seatNumber: string | null;
+  roomId: string;
+  shiftId: string;
+}
+
 export default function AllocatePage() {
   const queryClient = useQueryClient();
+  const [mode, setMode] = useState<Mode>('allocate');
   const [roomId, setRoomId] = useState('');
   const [shiftId, setShiftId] = useState('');
   const [seatId, setSeatId] = useState('');
@@ -56,6 +87,8 @@ export default function AllocatePage() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<TransferOrigin | null>(null);
+  const transferring = mode === 'transfer';
 
   const rooms = useQuery({ queryKey: ['rooms'], queryFn: async () => (await api.get<Room[]>('/api/rooms')).data });
   const shifts = useQuery({ queryKey: ['shifts'], queryFn: async () => (await api.get<Shift[]>('/api/shifts')).data });
@@ -65,28 +98,22 @@ export default function AllocatePage() {
     queryFn: async () => (await api.get<MemberDetail[]>('/api/members')).data,
   });
 
-  // Room's own seats — independent of shift, so the matrix is visible as soon as
-  // a room is picked (backend seat status only, no occupancy yet).
   const roomSeats = useQuery({
     queryKey: ['rooms', roomId, 'seats'],
     queryFn: async () => (await api.get<Seat[]>(`/api/rooms/${roomId}/seats`)).data,
     enabled: !!roomId,
   });
 
-  // Live occupancy for the chosen room+shift — only once both are picked.
   const availability = useQuery({
     queryKey: ['availability', roomId, shiftId],
     queryFn: async () =>
-      (await api.get<SeatAvailability[]>(`/api/allocations/availability?roomId=${roomId}&shiftId=${shiftId}`))
-        .data,
+      (await api.get<SeatAvailability[]>(`/api/allocations/availability?roomId=${roomId}&shiftId=${shiftId}`)).data,
     enabled: !!roomId && !!shiftId,
   });
 
   const room = rooms.data?.find((r) => r.id === roomId) ?? null;
   const hasFreeSeat = (availability.data ?? []).some((s) => s.status === 'AVAILABLE');
 
-  // Prefer live shift availability once it's loaded; otherwise fall back to the
-  // room's own seats so the matrix still renders (seats just aren't bookable yet).
   const seatCells: SeatCell[] = useMemo(() => {
     if (shiftId && availability.data) {
       return availability.data.map((s) => ({ seatId: s.seatId, seatNumber: s.seatNumber, row: s.row, col: s.col, status: s.status as CellStatus }));
@@ -99,34 +126,29 @@ export default function AllocatePage() {
       status: s.status === 'MAINTENANCE' || s.status === 'INACTIVE' ? s.status : 'UNCHECKED',
     }));
   }, [shiftId, availability.data, roomSeats.data]);
-  // Fixed reading-order grid (row then column) rather than trusting each seat's
-  // raw row/col as CSS grid coordinates — a sparse layout (aisles, blocked cells)
-  // can otherwise leave gaps or collapse everything into one column.
-  const sortedSeatCells = useMemo(
-    () => [...seatCells].sort((a, b) => a.row - b.row || a.col - b.col),
-    [seatCells],
-  );
+  const sortedSeatCells = useMemo(() => [...seatCells].sort((a, b) => a.row - b.row || a.col - b.col), [seatCells]);
   const selectedSeat = sortedSeatCells.find((s) => s.seatId === seatId) ?? null;
 
   const selectedMember = members.data?.find((m) => m.id === memberId) ?? null;
   const roomPlans = (plans.data ?? []).filter((p) => p.roomId === roomId);
   const effectivePlanId = roomPlans.some((p) => p.id === planId) ? planId : (roomPlans[0]?.id ?? '');
+  const effectivePlan = roomPlans.find((p) => p.id === effectivePlanId) ?? null;
+  const shiftName = shifts.data?.find((s) => s.id === shiftId)?.name ?? null;
 
-  // Members who already hold an active seat aren't allocation candidates here.
+  // Allocating seats someone new; moving one shows only members who already hold a seat.
   const sortedMembers = useMemo(
     () =>
       [...(members.data ?? [])]
-        .filter((m) => m.category !== 'CURRENT')
+        .filter((m) => (transferring ? m.category === 'CURRENT' : m.category !== 'CURRENT'))
         .filter((m) => matchesQuery(m, search))
         .sort((a, b) => a.fullName.localeCompare(b.fullName)),
-    [members.data, search],
+    [members.data, search, transferring],
   );
 
   const clearFeedback = () => {
     setError(null);
     setSuccess(null);
   };
-
   const selectRoom = (id: string) => {
     setRoomId(id);
     setSeatId('');
@@ -138,6 +160,75 @@ export default function AllocatePage() {
     setSeatId('');
     clearFeedback();
   };
+
+  /** Switching mode starts from a clean slate — the two flows share the map and member list. */
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    setMemberId('');
+    setSeatId('');
+    setOrigin(null);
+    setSearch('');
+    clearFeedback();
+    if (next === 'allocate') {
+      setRoomId('');
+      setShiftId('');
+    }
+  };
+
+  /**
+   * Picking a seated member for a move: look up their live subscription so we know
+   * which seat to free and which room/shift the map should show. The room and shift
+   * are fixed by that subscription — a transfer only changes the seat.
+   */
+  const pickForTransfer = useMutation({
+    mutationFn: async (m: MemberDetail) => {
+      const subs = (await api.get<Subscription[]>(`/api/subscriptions?memberId=${m.id}`)).data;
+      const active = subs.find((s) => s.status === 'ACTIVE');
+      if (!active) throw new Error('This member has no active subscription to move.');
+      return { member: m, active };
+    },
+    onSuccess: ({ member, active }) => {
+      setMemberId(member.id);
+      setOrigin({
+        subscriptionId: active.id,
+        seatId: active.seatId,
+        seatNumber: active.seatNumber,
+        roomId: active.roomId,
+        shiftId: active.shiftId,
+      });
+      setRoomId(active.roomId);
+      setShiftId(active.shiftId);
+      setSeatId('');
+      clearFeedback();
+    },
+    onError: (e) => {
+      setMemberId('');
+      setOrigin(null);
+      setError(e instanceof Error ? e.message : 'Could not load this member’s seat.');
+    },
+  });
+
+  const transfer = useMutation({
+    mutationFn: async () => api.post(`/api/subscriptions/${origin!.subscriptionId}/transfer`, { seatId }),
+    onSuccess: () => {
+      setSuccess(
+        `Moved ${selectedMember?.fullName} from seat ${origin?.seatNumber ?? '—'} to ${selectedSeat?.seatNumber}.`,
+      );
+      setSeatId('');
+      setMemberId('');
+      setOrigin(null);
+      queryClient.invalidateQueries({ queryKey: ['availability', roomId, shiftId] });
+      queryClient.invalidateQueries({ queryKey: ['rooms', roomId, 'seats'] });
+      queryClient.invalidateQueries({ queryKey: ['rooms', roomId, 'occupancy'] });
+      queryClient.invalidateQueries({ queryKey: ['members'] });
+      queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+    onError: (e) => {
+      const msg = (e as { response?: { data?: { message?: string } } }).response?.data?.message;
+      setError(msg ?? 'Could not move the seat');
+    },
+  });
 
   const allocate = useMutation({
     mutationFn: async () => api.post('/api/allocations', { memberId, planId: effectivePlanId, seatId }),
@@ -171,223 +262,394 @@ export default function AllocatePage() {
     },
   });
 
-  return (
-    <div>
-      <h1 className="page-title">Allocate a seat</h1>
-      <p className="page-subtitle mb-5">Pick a room and seat, choose a shift and member, then allocate.</p>
+  const counts = sortedSeatCells.reduce(
+    (acc, s) => {
+      acc[s.status] = (acc[s.status] ?? 0) + 1;
+      return acc;
+    },
+    {} as Record<CellStatus, number>,
+  );
+  const total = sortedSeatCells.length;
+  const filledPct = total ? Math.round(((counts.OCCUPIED ?? 0) / total) * 100) : 0;
+  const full = !!roomId && !!shiftId && !availability.isLoading && !hasFreeSeat;
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[360px_1.4fr_1fr]">
-        {/* LEFT — room + seat matrix */}
-        <div className="glass-panel p-5">
-          <label className="label">Room</label>
+  const allocateHint = !roomId
+    ? 'Pick a room to begin.'
+    : !shiftId
+      ? 'Pick a shift to check live availability.'
+      : selectedSeat
+        ? selectedMember
+          ? 'Ready to allocate.'
+          : 'Pick a member on the right.'
+        : full
+          ? 'This room & shift is full — join the waitlist.'
+          : 'Pick a free seat on the left.';
+
+  // Moving a seat runs the other way round: member first, then a free seat in their room.
+  const transferHint = !origin
+    ? 'Pick a seated member on the right.'
+    : selectedSeat
+      ? 'Ready to move.'
+      : full
+        ? `${room?.name ?? 'This room'} has no free seat on this shift.`
+        : 'Pick the new seat on the left.';
+
+  const hint = transferring ? transferHint : allocateHint;
+
+  return (
+    <div className="flex flex-col gap-4 lg:h-[calc(100vh-8rem)]">
+      {/* Header */}
+      <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">People</p>
+          <h1 className="page-title mt-1">{transferring ? 'Change seat' : 'Seat allocation'}</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-[10px] border border-border bg-card p-0.5">
+            {([
+              { key: 'allocate' as const, label: 'Allocate', icon: 'allocate' as IconName },
+              { key: 'transfer' as const, label: 'Change seat', icon: 'shifts' as IconName },
+            ]).map((t) => (
+              <button
+                key={t.key}
+                onClick={() => switchMode(t.key)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-semibold transition ${
+                  mode === t.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'
+                }`}
+              >
+                <Icon name={t.icon} size={14} /> {t.label}
+              </button>
+            ))}
+          </div>
+          {roomId && shiftId && (
+            <>
+              <StatPill dot="bg-success" label="Open" value={counts.AVAILABLE ?? 0} />
+              <StatPill dot="bg-destructive" label="Occupied" value={counts.OCCUPIED ?? 0} />
+              {(counts.MAINTENANCE ?? 0) > 0 && <StatPill dot="bg-warning" label="Hold" value={counts.MAINTENANCE ?? 0} />}
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Top selectors — room · shift · plan */}
+      <div className="glass-panel grid shrink-0 grid-cols-1 gap-4 p-4 sm:grid-cols-3">
+        <FilterField label="Room">
           <select
-            className="glass-input"
+            className="glass-input py-1.5"
             value={roomId}
-            disabled={rooms.isLoading}
+            disabled={rooms.isLoading || transferring}
             onChange={(e) => selectRoom(e.target.value)}
           >
-            <option value="">{rooms.isLoading ? 'Loading rooms…' : 'Select room…'}</option>
+            <option value="">{rooms.isLoading ? 'Loading…' : transferring ? 'Set by the member' : 'Select room…'}</option>
             {rooms.data?.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name} ({r.genderPolicy})
+                {r.name}
               </option>
             ))}
           </select>
-
-          {!roomId ? (
-            <p className="mt-6 text-sm text-slate-400 dark:text-slate-500">Pick a room to see its seat matrix.</p>
-          ) : roomSeats.isLoading ? (
-            <p className="mt-6 text-sm text-slate-400 dark:text-slate-500">Loading seats…</p>
-          ) : sortedSeatCells.length === 0 ? (
-            <p className="mt-6 text-sm text-slate-400 dark:text-slate-500">This room has no seats.</p>
-          ) : (
-            <div className="mt-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{room?.name}</span>
-                {room && (
-                  <span className="chip">
-                    <Icon name="user" size={12} /> {GENDER_LABEL[room.genderPolicy] ?? room.genderPolicy}
-                  </span>
-                )}
-              </div>
-
-              {!shiftId && (
-                <p className="mb-3 text-xs text-slate-400 dark:text-slate-500">
-                  Pick a shift to check live availability — seats below just show maintenance/inactive status for now.
-                </p>
-              )}
-
-              <ScrollArea viewportClassName="max-h-[calc(100vh-420px)] min-h-[7rem] py-1 pr-3">
-                <div className="grid gap-1.5" style={{ gridTemplateColumns: 'repeat(5, 2.75rem)' }}>
-                  {sortedSeatCells.map((seat) => (
-                    <button
-                      key={seat.seatId}
-                      disabled={seat.status !== 'AVAILABLE'}
-                      onClick={() => {
-                        setSeatId(seat.seatId);
-                        clearFeedback();
-                      }}
-                      title={`${seat.seatNumber} · ${seat.status}`}
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-[11px] font-medium backdrop-blur transition-all duration-150 hover:z-10 hover:scale-110 ${
-                        STATUS_STYLE[seat.status]
-                      } ${seat.seatId === seatId ? 'ring-2 ring-indigo-400 dark:ring-indigo-300' : ''}`}
-                    >
-                      {seat.seatNumber}
-                    </button>
-                  ))}
-                </div>
-              </ScrollArea>
-
-              <div className="mt-4 flex flex-nowrap items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400">
-                {shiftId ? (
-                  <>
-                    <Legend className="bg-emerald-100/70" label="Available" />
-                    <Legend className="bg-rose-100/70" label="Occupied" />
-                  </>
-                ) : (
-                  <Legend className="bg-white/50 border-slate-200/60" label="Not checked yet" />
-                )}
-                <Legend className="bg-amber-100/60" label="Maintenance" />
-                <Legend className="bg-slate-200/50" label="Inactive" />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* MIDDLE — shift, plan, and the allocate/waitlist action */}
-        <div className="glass-panel h-fit p-5">
-          <label className="label">Shift</label>
+        </FilterField>
+        <FilterField label="Shift">
           <select
-            className="glass-input"
+            className="glass-input py-1.5"
             value={shiftId}
-            disabled={shifts.isLoading}
+            disabled={shifts.isLoading || !roomId || transferring}
             onChange={(e) => selectShift(e.target.value)}
           >
-            <option value="">{shifts.isLoading ? 'Loading shifts…' : 'Select shift…'}</option>
+            <option value="">{shifts.isLoading ? 'Loading…' : transferring ? 'Set by the member' : 'Select shift…'}</option>
             {shifts.data?.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
             ))}
           </select>
-
-          {roomId && shiftId && (
-            <div className="mt-4 space-y-4">
-              {roomPlans.length > 0 ? (
-                <div>
-                  <label className="label">Plan</label>
-                  <select className="glass-input" value={effectivePlanId} onChange={(e) => setPlanId(e.target.value)}>
-                    {roomPlans.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} — ₹{p.price}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+        </FilterField>
+        {transferring ? (
+          // A move keeps the plan and the money untouched — only the seat changes.
+          <FilterField label="Current seat">
+            <div className="flex h-[34px] items-center gap-2 rounded-[10px] border border-input bg-background px-3 text-sm">
+              {origin ? (
+                <>
+                  <Icon name="allocate" size={14} className="shrink-0 text-ochre" />
+                  <span className="font-semibold tabular-nums text-foreground">{origin.seatNumber ?? '—'}</span>
+                  <span className="truncate text-xs text-muted-foreground">· plan unchanged</span>
+                </>
               ) : (
-                <p className="text-sm text-amber-600 dark:text-amber-400">
-                  This room has no plans yet — add one on the Plans page before allocating.
-                </p>
-              )}
-
-              <div className="space-y-1.5 rounded-xl border border-dashed border-slate-300/60 p-3 text-sm dark:border-white/15">
-                <p className="text-slate-500 dark:text-slate-400">
-                  Seat:{' '}
-                  <span className="font-medium text-slate-700 dark:text-slate-200">
-                    {selectedSeat ? selectedSeat.seatNumber : '— pick one on the left'}
-                  </span>
-                </p>
-                <p className="text-slate-500 dark:text-slate-400">
-                  Member:{' '}
-                  <span className="font-medium text-slate-700 dark:text-slate-200">
-                    {selectedMember ? selectedMember.fullName : '— pick one on the right'}
-                  </span>
-                </p>
-              </div>
-
-              {error && (
-                <div className="rounded-xl border border-rose-200/60 bg-rose-50/70 px-3 py-2 text-sm text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300">
-                  {error}
-                </div>
-              )}
-              {success && (
-                <div className="rounded-xl border border-emerald-200/60 bg-emerald-50/70 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
-                  {success}
-                </div>
-              )}
-
-              {seatId ? (
-                <button
-                  onClick={() => {
-                    clearFeedback();
-                    allocate.mutate();
-                  }}
-                  disabled={!memberId || !effectivePlanId || allocate.isPending}
-                  className="btn-primary w-full"
-                >
-                  {allocate.isPending ? 'Allocating…' : 'Allocate seat'}
-                </button>
-              ) : !availability.isLoading && !hasFreeSeat ? (
-                <div>
-                  <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
-                    No free seats for this room &amp; shift — add the picked member to the waitlist instead.
-                  </p>
-                  <button
-                    onClick={() => {
-                      clearFeedback();
-                      enqueue.mutate();
-                    }}
-                    disabled={!memberId || enqueue.isPending}
-                    className="btn-primary w-full"
-                  >
-                    {enqueue.isPending ? 'Adding…' : 'Join waitlist instead'}
-                  </button>
-                </div>
-              ) : (
-                <p className="text-sm text-slate-400 dark:text-slate-500">Pick an available seat on the left.</p>
+                <span className="text-muted-foreground">Pick a member…</span>
               )}
             </div>
+          </FilterField>
+        ) : (
+          <FilterField label="Plan">
+            <select
+              className="glass-input py-1.5"
+              value={effectivePlanId}
+              disabled={!roomId || roomPlans.length === 0}
+              onChange={(e) => setPlanId(e.target.value)}
+            >
+              {roomPlans.length === 0 ? (
+                <option value="">{roomId ? 'No plans for this room' : 'Select a room first'}</option>
+              ) : (
+                roomPlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — ₹{p.price}
+                  </option>
+                ))
+              )}
+            </select>
+          </FilterField>
+        )}
+      </div>
+
+      {/* Body — room map | members (50/50, each scrolls internally) */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Room map */}
+        <div className="glass-panel flex min-h-0 flex-col p-5">
+          <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div>
+              <h3 className="font-display text-base font-semibold text-foreground">{room ? room.name : 'Room map'}</h3>
+              {roomId && total > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {total} seats{shiftId ? ` · ${filledPct}% filled` : ''}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+              <Legend className="border-success/40 bg-success/15" label="Open" />
+              <Legend className="border-destructive/25 bg-destructive/15" label="Occupied" />
+              <Legend className="border-warning/40 bg-warning/15" label="Hold" />
+              {transferring && <Legend className="border-dashed border-ochre bg-ochre/10" label="Current" />}
+              <Legend className="border-ochre bg-ochre/25" label="Selected" />
+            </div>
+          </div>
+
+          {!roomId ? (
+            <div className="grid flex-1 place-items-center px-6 text-center text-sm text-muted-foreground">
+              {transferring ? 'Pick a seated member to see their room and free seats.' : 'Pick a room to see its seat map.'}
+            </div>
+          ) : roomSeats.isLoading ? (
+            <div className="grid flex-1 place-items-center text-sm text-muted-foreground">Loading seats…</div>
+          ) : sortedSeatCells.length === 0 ? (
+            <div className="grid flex-1 place-items-center text-sm text-muted-foreground">This room has no seats.</div>
+          ) : (
+            <>
+              <div className="mx-auto mb-4 w-max shrink-0 rounded-full border border-border bg-muted/60 px-5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Entrance
+              </div>
+              {!shiftId && (
+                <p className="mb-3 shrink-0 text-center text-xs text-muted-foreground">Pick a shift above to check live availability.</p>
+              )}
+              <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+                <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(60px, 1fr))' }}>
+                  {sortedSeatCells.map((seat) => {
+                    const selected = seat.seatId === seatId;
+                    // The seat the member is being moved off — shown, but not a target.
+                    const isOrigin = transferring && origin?.seatId === seat.seatId;
+                    return (
+                      <button
+                        key={seat.seatId}
+                        disabled={seat.status !== 'AVAILABLE' || isOrigin}
+                        onClick={() => {
+                          setSeatId(seat.seatId);
+                          clearFeedback();
+                        }}
+                        title={isOrigin ? `${seat.seatNumber} · current seat` : `${seat.seatNumber} · ${seat.status}`}
+                        className={`relative flex min-h-[62px] flex-col items-center justify-center rounded-xl border transition ${
+                          isOrigin
+                            ? 'cursor-not-allowed border-2 border-dashed border-ochre bg-ochre/10 text-ochre'
+                            : selected
+                              ? 'border-2 border-ochre bg-ochre/15 text-ochre ring-2 ring-ochre/25'
+                              : STATUS_STYLE[seat.status]
+                        }`}
+                      >
+                        <span className="absolute left-2 top-1.5 text-[10px] font-semibold tabular-nums opacity-80">
+                          {seat.seatNumber}
+                        </span>
+                        {isOrigin ? (
+                          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">Now</span>
+                        ) : seat.status === 'MAINTENANCE' ? (
+                          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">Hold</span>
+                        ) : seat.status === 'INACTIVE' ? (
+                          <span className="mt-1 text-[10px] font-bold uppercase tracking-wide">Off</span>
+                        ) : (
+                          <Icon name={selected ? 'check' : SEAT_ICON[seat.status]} size={19} className="mt-1" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
           )}
         </div>
 
-        {/* RIGHT — member list (already-active members aren't shown — they hold a seat) */}
-        <div className="glass-panel flex flex-col p-5">
-          <label className="label">Member</label>
-          <input
-            type="text"
-            className="glass-input"
-            placeholder="Search by name, ID, or mobile…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <ScrollArea className="mt-3" viewportClassName="max-h-[calc(100vh-320px)] min-h-[200px]">
-            <div className="space-y-1 pr-2">
-              {sortedMembers.map((m) => (
-                <button
+        {/* Member queue */}
+        <div className="glass-panel flex min-h-0 flex-col p-5">
+          <div className="mb-1 flex shrink-0 items-center justify-between">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {transferring ? 'Seated members' : 'Waiting queue'}
+            </h3>
+            <span className="text-[11px] font-semibold text-muted-foreground">{sortedMembers.length} members</span>
+          </div>
+          <p className="mb-3 shrink-0 text-xs text-muted-foreground">
+            {transferring ? 'Members holding a seat right now — pick one to move.' : 'Waiting or past candidates to allocate.'}
+          </p>
+          <label className="mb-3 flex h-10 shrink-0 items-center gap-2 rounded-[10px] border border-input bg-background px-3">
+            <Icon name="search" size={15} className="shrink-0 text-muted-foreground" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search members…"
+              className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+            />
+          </label>
+          <div className="-mr-1 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
+            {sortedMembers.map((m) => {
+              const picked = m.id === memberId;
+              return (
+                <div
                   key={m.id}
-                  onClick={() => {
-                    setMemberId(m.id);
-                    clearFeedback();
-                  }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${
-                    m.id === memberId
-                      ? 'bg-indigo-50/80 ring-1 ring-indigo-300/60 dark:bg-indigo-500/15 dark:ring-indigo-400/40'
-                      : 'hover:bg-white/60 dark:hover:bg-white/10'
+                  className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 transition ${
+                    picked ? 'border-primary/40 bg-primary/10' : 'border-transparent hover:bg-accent'
                   }`}
                 >
-                  <span className="min-w-0 truncate text-slate-700 dark:text-slate-200">
-                    {m.fullName} <span className="text-xs text-slate-400 dark:text-slate-500">— {m.membershipId}</span>
-                  </span>
-                  <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] ${CATEGORY_TONE[m.category]}`}>
-                    {m.statusLabel}
-                  </span>
-                </button>
-              ))}
-              {sortedMembers.length === 0 && !members.isLoading && (
-                <p className="px-3 py-2 text-sm text-slate-400 dark:text-slate-500">No members match.</p>
-              )}
-            </div>
-          </ScrollArea>
+                  <Avatar
+                    name={m.fullName}
+                    size={32}
+                    photoUrl={m.photoKey ? `/api/members/${m.id}/photo` : null}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[13px] font-medium text-foreground">{m.fullName}</div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-[11.5px] tabular-nums text-muted-foreground">{m.membershipId}</span>
+                      {transferring && m.currentSeat ? (
+                        <span className="shrink-0 rounded-full bg-ochre/15 px-1.5 py-0.5 text-[9.5px] font-semibold tabular-nums text-ochre">
+                          {m.currentSeat}
+                        </span>
+                      ) : (
+                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold ${CATEGORY_TONE[m.category]}`}>
+                          {m.statusLabel}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    disabled={transferring && pickForTransfer.isPending}
+                    onClick={() => {
+                      clearFeedback();
+                      if (picked) {
+                        setMemberId('');
+                        setOrigin(null);
+                        setSeatId('');
+                        return;
+                      }
+                      if (transferring) pickForTransfer.mutate(m);
+                      else setMemberId(m.id);
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[12px] font-semibold transition disabled:opacity-50 ${
+                      picked
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border bg-card text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    {picked ? (
+                      <>
+                        <Icon name="check" size={13} /> Picked
+                      </>
+                    ) : (
+                      <>
+                        <Icon name="user" size={13} /> {transferring ? 'Move' : 'Pick'}
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+            {sortedMembers.length === 0 && !members.isLoading && (
+              <p className="px-2 py-2 text-sm text-muted-foreground">No members match.</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Confirmation bar — seat · shift · plan · member · allocate (equispaced) */}
+      <div className="glass-panel flex shrink-0 flex-col gap-3 p-3 xl:flex-row xl:items-center">
+        <div className="grid flex-1 grid-cols-2 divide-border sm:grid-cols-4 sm:divide-x">
+          {transferring ? (
+            <>
+              <BarCell
+                icon="user"
+                label="Member"
+                value={selectedMember ? selectedMember.fullName : 'Pick a member'}
+                muted={!selectedMember}
+              />
+              <BarCell icon="allocate" label="From seat" value={origin?.seatNumber ?? '—'} muted={!origin} />
+              <BarCell
+                icon="check"
+                label="To seat"
+                value={selectedSeat ? selectedSeat.seatNumber : '—'}
+                muted={!selectedSeat}
+              />
+              <BarCell icon="shifts" label="Shift" value={shiftName ?? '—'} muted={!shiftName} />
+            </>
+          ) : (
+            <>
+              <BarCell icon="allocate" label="Seat" value={selectedSeat ? selectedSeat.seatNumber : '—'} muted={!selectedSeat} />
+              <BarCell icon="shifts" label="Shift" value={shiftName ?? '—'} muted={!shiftName} />
+              <BarCell
+                icon="plans"
+                label="Plan"
+                value={effectivePlan ? `${effectivePlan.name} · ₹${effectivePlan.price}` : '—'}
+                muted={!effectivePlan}
+              />
+              <BarCell
+                icon="user"
+                label="Member"
+                value={selectedMember ? selectedMember.fullName : 'Pick a member'}
+                muted={!selectedMember}
+              />
+            </>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border pt-3 xl:justify-end xl:border-l xl:border-t-0 xl:pl-4 xl:pt-0">
+          <span className={`text-xs ${error ? 'text-destructive' : success ? 'text-success' : 'text-muted-foreground'}`}>
+            {error ?? success ?? hint}
+          </span>
+          {transferring ? (
+            <button
+              onClick={() => {
+                clearFeedback();
+                transfer.mutate();
+              }}
+              disabled={!origin || !seatId || transfer.isPending}
+              className="btn-primary shrink-0"
+            >
+              <Icon name="check" size={16} /> {transfer.isPending ? 'Moving…' : 'Move seat'}
+            </button>
+          ) : full && !selectedSeat ? (
+            <button
+              onClick={() => {
+                clearFeedback();
+                enqueue.mutate();
+              }}
+              disabled={!memberId || enqueue.isPending}
+              className="btn-primary shrink-0"
+            >
+              <Icon name="shifts" size={16} /> {enqueue.isPending ? 'Adding…' : 'Join waitlist'}
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                clearFeedback();
+                allocate.mutate();
+              }}
+              disabled={!seatId || !memberId || !effectivePlanId || allocate.isPending}
+              className="btn-primary shrink-0"
+            >
+              <Icon name="check" size={16} /> {allocate.isPending ? 'Allocating…' : 'Allocate seat'}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -396,9 +658,32 @@ export default function AllocatePage() {
 
 function Legend({ className, label }: { className: string; label: string }) {
   return (
-    <span className="flex shrink-0 items-center gap-1">
-      <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded border border-white/60 ${className}`} />
+    <span className="flex items-center gap-1.5">
+      <span className={`inline-block h-3 w-3 rounded-[4px] border ${className}`} />
       {label}
     </span>
+  );
+}
+
+function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="mb-1.5 block text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function BarCell({ icon, label, value, muted }: { icon: IconName; label: string; value: string; muted?: boolean }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5 px-3 py-1 sm:px-4">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+        <Icon name={icon} size={16} />
+      </span>
+      <div className="min-w-0">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
+        <div className={`truncate text-[13px] font-semibold ${muted ? 'text-muted-foreground' : 'text-foreground'}`}>{value}</div>
+      </div>
+    </div>
   );
 }

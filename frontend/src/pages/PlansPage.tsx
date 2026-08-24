@@ -23,6 +23,7 @@ interface CreatePlanForm {
 export default function PlansPage() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<Plan | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const plansQuery = useQuery({
     queryKey: ['plans'],
@@ -37,28 +38,6 @@ export default function PlansPage() {
     queryFn: async () => (await api.get<Shift[]>('/api/shifts')).data,
   });
 
-  const { register, handleSubmit, reset } = useForm<CreatePlanForm>({
-    defaultValues: { durationDays: 30, price: 1000, joiningFee: 0, securityDeposit: 0 },
-  });
-
-  const createPlan = useMutation({
-    mutationFn: async (form: CreatePlanForm) => {
-      const body = {
-        ...form,
-        durationDays: Number(form.durationDays),
-        price: Number(form.price),
-        joiningFee: Number(form.joiningFee),
-        securityDeposit: Number(form.securityDeposit),
-        allocationMode: 'DEDICATED',
-      };
-      return (await api.post<Plan>('/api/plans', body)).data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['plans'] });
-      reset();
-    },
-  });
-
   const rooms = roomsQuery.data ?? [];
   const shifts = shiftsQuery.data ?? [];
   const roomName = (id: string | null) => rooms.find((r) => r.id === id)?.name ?? '—';
@@ -66,103 +45,90 @@ export default function PlansPage() {
   const plans = plansQuery.data ?? [];
 
   return (
-    <div>
-      <h1 className="page-title">Plans</h1>
-      <p className="page-subtitle mb-5">
-        Priced offerings — a room, a shift, and a duration.
-      </p>
+    <div className="flex flex-col lg:h-[calc(100vh-8rem)]">
+      <div className="mb-5 flex shrink-0 flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Library</p>
+          <h1 className="page-title mt-1.5">Membership plans</h1>
+          <p className="page-subtitle">Priced offerings members subscribe to — combine a room, a shift, and a duration.</p>
+        </div>
+        <button onClick={() => setAdding(true)} className="btn-primary shrink-0">
+          <Icon name="plus" size={16} /> Add plan
+        </button>
+      </div>
 
-      <div className="stagger grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {plansQuery.isLoading && <SkeletonCards count={3} />}
-        {plans.map((p) => (
-          <div key={p.id} className="glass-panel hover-lift group p-5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="min-w-0 flex-1 truncate font-medium text-slate-800 dark:text-slate-100">
-                {p.name}
-              </span>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="text-lg font-semibold text-indigo-600 dark:text-indigo-400">₹{p.price}</span>
-                <button
-                  onClick={() => setEditing(p)}
-                  title="Edit plan"
-                  className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-white/70 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-indigo-300"
-                >
-                  <Icon name="edit" size={15} />
-                </button>
+        {plans.map((p) => {
+          const features = [
+            p.joiningFee > 0 ? `Joining fee ₹${p.joiningFee.toLocaleString('en-IN')}` : 'No joining fee',
+            p.securityDeposit > 0 ? `Security deposit ₹${p.securityDeposit.toLocaleString('en-IN')}` : 'No security deposit',
+            `${p.durationDays}-day access`,
+          ];
+          return (
+            <div key={p.id} className="glass-panel hover-lift group relative flex flex-col p-5">
+              {!p.active && (
+                <span className="absolute right-4 top-4 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Inactive
+                </span>
+              )}
+              <div className="font-display text-xl font-semibold text-foreground">{p.name}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                {roomName(p.roomId)} · {shiftName(p.shiftId)} · {p.durationDays} days
               </div>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="font-display tabular-nums text-[34px] font-semibold leading-none tracking-tight text-primary">
+                  ₹{p.price.toLocaleString('en-IN')}
+                </span>
+                <span className="text-sm text-muted-foreground">/ {p.durationDays}d</span>
+              </div>
+              <div className="mt-4 flex flex-col gap-2">
+                {features.map((f) => (
+                  <div key={f} className="flex items-center gap-2 text-[13px] text-card-foreground">
+                    <Icon name="check" size={15} className="shrink-0 text-success" />
+                    {f}
+                  </div>
+                ))}
+              </div>
+              <div className="mb-4 mt-auto h-px bg-border" />
+              <button
+                onClick={() => setEditing(p)}
+                className="ink-link inline-flex items-center gap-1.5 self-start text-[13px] font-semibold text-primary"
+              >
+                <Icon name="edit" size={14} /> Edit plan
+              </button>
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              {roomName(p.roomId)} · {shiftName(p.shiftId)} · {p.durationDays} days
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <span className="chip">Join ₹{p.joiningFee}</span>
-              <span className="chip">Deposit ₹{p.securityDeposit}</span>
-              {!p.active && <span className="chip">Inactive</span>}
-            </div>
-          </div>
-        ))}
+          );
+        })}
         {plans.length === 0 && !plansQuery.isLoading && (
           <div className="sm:col-span-2 lg:col-span-3">
-            <EmptyState icon="plans" title="No plans yet" hint="Create your first plan below to start taking subscriptions." />
+            <EmptyState
+              icon="plans"
+              title="No plans yet"
+              hint="Use “Add plan” to start taking subscriptions."
+              action={
+                <button onClick={() => setAdding(true)} className="btn-primary">
+                  <Icon name="plus" size={16} /> Add plan
+                </button>
+              }
+            />
           </div>
         )}
       </div>
+      </div>
 
-      <form
-        onSubmit={handleSubmit((f) => createPlan.mutate(f))}
-        className="glass-panel mt-6 space-y-3 p-5"
-      >
-        <p className="section-title">Add a plan</p>
-        <div>
-          <label className="label">Name</label>
-          <input
-            className="glass-input"
-            placeholder="Quarterly — Morning"
-            {...register('name', { required: true })}
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <div>
-            <label className="label">Room</label>
-            <select className="glass-input" {...register('roomId')}>
-              {rooms.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label">Shift</label>
-            <select className="glass-input" {...register('shiftId')}>
-              {shifts.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label">Duration (days)</label>
-            <input type="number" min={1} className="glass-input" {...register('durationDays')} />
-          </div>
-          <div>
-            <label className="label">Price (₹)</label>
-            <input type="number" min={0} className="glass-input" {...register('price')} />
-          </div>
-          <div>
-            <label className="label">Joining fee (₹)</label>
-            <input type="number" min={0} className="glass-input" {...register('joiningFee')} />
-          </div>
-          <div>
-            <label className="label">Security deposit (₹)</label>
-            <input type="number" min={0} className="glass-input" {...register('securityDeposit')} />
-          </div>
-        </div>
-        <button type="submit" disabled={createPlan.isPending} className="btn-primary">
-          {createPlan.isPending ? 'Adding…' : 'Add plan'}
-        </button>
-      </form>
+      {adding && (
+        <AddPlanModal
+          rooms={rooms}
+          shifts={shifts}
+          onClose={() => setAdding(false)}
+          onCreated={() => {
+            queryClient.invalidateQueries({ queryKey: ['plans'] });
+            setAdding(false);
+          }}
+        />
+      )}
 
       {editing && (
         <PlanEditModal
@@ -174,6 +140,11 @@ export default function PlansPage() {
             queryClient.setQueryData<Plan[]>(['plans'], (old) =>
               (old ?? []).map((p) => (p.id === updated.id ? updated : p)),
             );
+            setEditing(null);
+          }}
+          onDeleted={(id) => {
+            queryClient.setQueryData<Plan[]>(['plans'], (old) => (old ?? []).filter((p) => p.id !== id));
+            queryClient.invalidateQueries({ queryKey: ['plans'] });
             setEditing(null);
           }}
         />
@@ -200,14 +171,26 @@ function PlanEditModal({
   shifts,
   onClose,
   onSaved,
+  onDeleted,
 }: {
   plan: Plan;
   rooms: Room[];
   shifts: Shift[];
   onClose: () => void;
   onSaved: (p: Plan) => void;
+  onDeleted: (id: string) => void;
 }) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const del = useMutation({
+    mutationFn: async () => api.delete(`/api/plans/${plan.id}`),
+    onSuccess: () => onDeleted(plan.id),
+    onError: (e) => {
+      const body = (e as { response?: { data?: ApiErrorBody } }).response?.data;
+      setServerError(body?.message ?? 'Could not delete this plan');
+      setConfirmDelete(false);
+    },
+  });
   const {
     register,
     handleSubmit,
@@ -259,6 +242,19 @@ function PlanEditModal({
       onClose={onClose}
       footer={
         <>
+          {confirmDelete ? (
+            <div className="mr-auto flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Delete this plan?</span>
+              <button onClick={() => del.mutate()} disabled={del.isPending} className="rounded-lg bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground transition hover:bg-destructive/90">
+                {del.isPending ? 'Deleting…' : 'Yes, delete'}
+              </button>
+              <button onClick={() => setConfirmDelete(false)} className="glass-btn py-1.5 text-xs">Cancel</button>
+            </div>
+          ) : (
+            <button onClick={() => { setServerError(null); setConfirmDelete(true); }} className="mr-auto inline-flex items-center gap-1.5 text-sm font-semibold text-destructive transition hover:opacity-80">
+              <Icon name="close" size={15} /> Delete
+            </button>
+          )}
           <button onClick={onClose} className="glass-btn">Cancel</button>
           <button form="plan-edit" type="submit" disabled={save.isPending || !isDirty} className="btn-primary">
             {save.isPending ? 'Saving…' : 'Save changes'}
@@ -320,9 +316,112 @@ function PlanEditModal({
             {errors.securityDeposit && <p className="field-error">{errors.securityDeposit.message}</p>}
           </div>
         </div>
-        <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <input type="checkbox" {...register('active')} /> Active
         </label>
+        {serverError && <p className="field-error">{serverError}</p>}
+      </form>
+    </Modal>
+  );
+}
+
+function AddPlanModal({
+  rooms,
+  shifts,
+  onClose,
+  onCreated,
+}: {
+  rooms: Room[];
+  shifts: Shift[];
+  onClose: () => void;
+  onCreated: () => void;
+}) {
+  const [serverError, setServerError] = useState<string | null>(null);
+  const { register, handleSubmit } = useForm<CreatePlanForm>({
+    defaultValues: {
+      name: '',
+      roomId: rooms[0]?.id ?? '',
+      shiftId: shifts[0]?.id ?? '',
+      durationDays: 30,
+      price: 1000,
+      joiningFee: 0,
+      securityDeposit: 0,
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async (form: CreatePlanForm) => {
+      const body = {
+        ...form,
+        durationDays: Number(form.durationDays),
+        price: Number(form.price),
+        joiningFee: Number(form.joiningFee),
+        securityDeposit: Number(form.securityDeposit),
+        allocationMode: 'DEDICATED',
+      };
+      return (await api.post<Plan>('/api/plans', body)).data;
+    },
+    onSuccess: onCreated,
+    onError: (e) =>
+      setServerError((e as { response?: { data?: { message?: string } } }).response?.data?.message ?? 'Could not create plan'),
+  });
+
+  return (
+    <Modal
+      title="Add a plan"
+      onClose={onClose}
+      footer={
+        <>
+          <button onClick={onClose} className="glass-btn">Cancel</button>
+          <button form="add-plan" type="submit" disabled={create.isPending} className="btn-primary">
+            {create.isPending ? 'Adding…' : 'Add plan'}
+          </button>
+        </>
+      }
+    >
+      <form id="add-plan" onSubmit={handleSubmit((f) => { setServerError(null); create.mutate(f); })} className="space-y-3">
+        <div>
+          <label className="label">Name</label>
+          <input className="glass-input" placeholder="Quarterly — Morning" autoFocus {...register('name', { required: true })} />
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div>
+            <label className="label">Room</label>
+            <select className="glass-input" {...register('roomId')}>
+              {rooms.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label">Shift</label>
+            <select className="glass-input" {...register('shiftId')}>
+              {shifts.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label">Duration (days)</label>
+            <input type="number" min={1} className="glass-input" {...register('durationDays')} />
+          </div>
+          <div>
+            <label className="label">Price (₹)</label>
+            <input type="number" min={0} className="glass-input" {...register('price')} />
+          </div>
+          <div>
+            <label className="label">Joining fee (₹)</label>
+            <input type="number" min={0} className="glass-input" {...register('joiningFee')} />
+          </div>
+          <div>
+            <label className="label">Security deposit (₹)</label>
+            <input type="number" min={0} className="glass-input" {...register('securityDeposit')} />
+          </div>
+        </div>
         {serverError && <p className="field-error">{serverError}</p>}
       </form>
     </Modal>
