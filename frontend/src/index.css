@@ -1,0 +1,360 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+/* ---------- Typography ---------- */
+body {
+  @apply text-slate-700 antialiased dark:text-slate-300;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv11';
+  min-height: 100vh;
+}
+.font-display {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-optical-sizing: auto;
+}
+
+/* ---------- Layered, softly drifting background ---------- */
+body {
+  background:
+    radial-gradient(1100px 560px at 8% -12%, rgba(129, 140, 248, 0.20), transparent 60%),
+    radial-gradient(900px 480px at 102% 4%, rgba(45, 212, 191, 0.16), transparent 55%),
+    radial-gradient(820px 560px at 52% 118%, rgba(244, 114, 182, 0.13), transparent 55%),
+    linear-gradient(180deg, #f7f8fc 0%, #eef1f7 100%);
+  background-attachment: fixed;
+}
+:root.dark body {
+  background:
+    radial-gradient(1100px 560px at 8% -12%, rgba(79, 70, 229, 0.18), transparent 60%),
+    radial-gradient(900px 480px at 102% 4%, rgba(13, 148, 136, 0.12), transparent 55%),
+    radial-gradient(820px 560px at 52% 118%, rgba(190, 24, 93, 0.12), transparent 55%),
+    linear-gradient(180deg, #0b1120 0%, #080b16 100%);
+  background-attachment: fixed;
+}
+
+/* Two blurred colour orbs that drift very slowly behind the glass. */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+}
+body::before {
+  width: 640px;
+  height: 640px;
+  left: -12%;
+  top: -18%;
+  background: radial-gradient(closest-side, rgba(129, 140, 248, 0.35), transparent 70%);
+  animation: drift-a 34s ease-in-out infinite alternate;
+}
+body::after {
+  width: 560px;
+  height: 560px;
+  right: -10%;
+  top: 26%;
+  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.26), transparent 70%);
+  animation: drift-b 44s ease-in-out infinite alternate;
+}
+:root.dark body::before {
+  background: radial-gradient(closest-side, rgba(99, 102, 241, 0.28), transparent 70%);
+}
+:root.dark body::after {
+  background: radial-gradient(closest-side, rgba(20, 184, 166, 0.16), transparent 70%);
+}
+@keyframes drift-a {
+  to {
+    transform: translate(70px, 50px) scale(1.12);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(-60px, -70px) scale(1.08);
+  }
+}
+
+/* Film grain overlay (mounted once in index.html). */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root.dark .grain {
+  opacity: 0.05;
+}
+
+/* ---------- Global finishing touches ---------- */
+::selection {
+  background: rgb(99 102 241 / 0.22);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(100, 116, 139, 0.3);
+}
+:root.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Hide the native scrollbar; ScrollArea draws its own modern thumb on top. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.55);
+  outline-offset: 2px;
+}
+
+/* ---------- Motion ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer-slide {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+/* Continuous rightward-drifting photo strip (public page gallery). The track renders its
+   items twice back to back; animating from -50% to 0 moves the whole strip rightward and
+   the duplicate copy lines up exactly where the first started, so the loop is seamless. */
+@keyframes marquee-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-page {
+  animation: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Staggered entrance for grids/lists of cards: put `stagger` on the container. */
+.stagger > * {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.11s; }
+.stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.stagger > *:nth-child(5) { animation-delay: 0.19s; }
+.stagger > *:nth-child(6) { animation-delay: 0.23s; }
+.stagger > *:nth-child(7) { animation-delay: 0.27s; }
+.stagger > *:nth-child(8) { animation-delay: 0.31s; }
+.stagger > *:nth-child(9) { animation-delay: 0.35s; }
+.stagger > *:nth-child(10) { animation-delay: 0.39s; }
+.stagger > *:nth-child(n + 11) { animation-delay: 0.42s; }
+
+.animate-pulse-soft {
+  animation: pulse-soft 2.4s ease-in-out infinite;
+}
+.animate-marquee-right {
+  animation: marquee-right 34s linear infinite;
+}
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  /* Frosted glass surface with a crisp top light-edge. Dark overrides live in
+     explicit `:root.dark .x` rules below because @apply-ing `dark:` variants
+     into component classes doesn't reliably win specificity. */
+  .glass-panel {
+    @apply rounded-2xl border border-white/50 bg-white/55
+           shadow-[0_8px_32px_rgba(2,6,23,0.10),inset_0_1px_0_rgba(255,255,255,0.75)]
+           backdrop-blur-xl backdrop-saturate-150;
+  }
+  .glass-soft {
+    @apply rounded-2xl border border-white/40 bg-white/40 backdrop-blur-md;
+  }
+  .glass-tile {
+    @apply rounded-xl bg-white/40;
+  }
+
+  /* Gentle lift on hover for interactive cards. */
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-0.5
+           hover:shadow-[0_18px_44px_rgba(2,6,23,0.14),inset_0_1px_0_rgba(255,255,255,0.75)];
+  }
+
+  .glass-input {
+    @apply w-full rounded-xl border border-white/60 bg-white/50 px-3 py-2 text-sm text-slate-700 shadow-inner outline-none backdrop-blur transition
+           placeholder:text-slate-400 focus:border-indigo-300/70 focus:bg-white/75 focus:ring-2 focus:ring-indigo-200/50;
+  }
+
+  .glass-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-white/50 px-3 py-2 text-sm font-medium text-slate-600 backdrop-blur transition
+           hover:bg-white/80 hover:shadow-md active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 px-4 py-2 text-sm font-medium text-white
+           shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:-translate-y-px hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl hover:shadow-indigo-500/30
+           active:scale-[0.98] active:translate-y-0 disabled:opacity-50 disabled:active:scale-100;
+  }
+
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-600;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-rose-500;
+  }
+
+  .page-title {
+    @apply font-display text-[26px] font-semibold leading-tight tracking-tight text-slate-800;
+  }
+  .page-subtitle {
+    @apply mt-1 text-sm text-slate-500;
+  }
+  .section-title {
+    @apply text-sm font-medium text-slate-700;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-md border border-white/60 bg-white/50 px-1.5 py-0.5 text-[11px] text-slate-500;
+  }
+
+  /* --- sidebar --- */
+  .side-link {
+    @apply relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-white/60 hover:text-slate-800;
+  }
+  .side-link-active {
+    @apply bg-white/70 text-slate-900 shadow-sm ring-1 ring-white/60;
+  }
+  /* Small gradient indicator on the active nav item. */
+  .side-link-active::before {
+    content: '';
+    @apply absolute left-1 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-gradient-to-b from-indigo-400 to-indigo-600;
+  }
+
+  /* Shimmer skeleton. */
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-slate-200/70;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent;
+    animation: shimmer-slide 1.6s infinite;
+  }
+}
+
+/* ---- Dark-theme overrides for the component classes above ----
+   Flat selectors (no CSS nesting plugin in this project). `.dark .x` beats the
+   base `.x` on specificity, so these win in dark mode. */
+:root.dark .glass-panel {
+  @apply border-white/10 bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)];
+}
+:root.dark .hover-lift {
+  @apply hover:shadow-[0_18px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.07)];
+}
+:root.dark .glass-soft {
+  @apply border-white/10 bg-white/5;
+}
+:root.dark .glass-tile {
+  @apply bg-white/5;
+}
+:root.dark .glass-input {
+  @apply border-white/10 bg-white/5 text-slate-100 placeholder:text-slate-500
+         focus:border-indigo-400/50 focus:bg-white/10 focus:ring-indigo-500/25;
+}
+:root.dark .glass-btn {
+  @apply border-white/10 bg-white/5 text-slate-300 hover:bg-white/10;
+}
+:root.dark .btn-primary {
+  @apply shadow-indigo-900/40;
+}
+:root.dark .label {
+  @apply text-slate-400;
+}
+:root.dark .field-error {
+  @apply text-rose-400;
+}
+:root.dark .page-title {
+  @apply text-slate-100;
+}
+:root.dark .page-subtitle {
+  @apply text-slate-400;
+}
+:root.dark .section-title {
+  @apply text-slate-200;
+}
+:root.dark .chip {
+  @apply border-white/10 bg-white/5 text-slate-400;
+}
+:root.dark .side-link {
+  @apply text-slate-400 hover:bg-white/10 hover:text-slate-100;
+}
+:root.dark .side-link-active {
+  @apply bg-white/10 text-white ring-white/10;
+}
+:root.dark .skeleton {
+  @apply bg-white/10;
+}
+:root.dark .skeleton::after {
+  @apply via-white/10;
+}
