@@ -1,0 +1,17 @@
+// module-membership — students, KYC, subscriptions, allocations, waitlist.
+dependencies {
+    api project(':platform-core')
+    implementation project(':events-contract')
+    // Legitimate cross-module dependency: allocation needs seat & plan data.
+    // Only com.libraryapp.library.api is importable; ArchUnit forbids reaching
+    // into com.libraryapp.library.internal.
+    implementation project(':module-library')
+
+    // KYC artefacts: QR codes, ID-card PDF, CSV import
+    implementation libs.zxing.core
+    implementation libs.zxing.javase
+    implementation libs.pdfbox
+    implementation libs.commons.csv
+
+    testImplementation libs.spring.boot.starter.test
+}
