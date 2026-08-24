@@ -1,0 +1,9 @@
+// module-marketing — success gallery, public page, leads.
+dependencies {
+    api project(':platform-core')
+    implementation project(':events-contract')
+    implementation project(':module-membership')
+    implementation project(':module-identity')   // resolve tenant by public slug
+    implementation project(':module-library')     // public pricing (active plans)
+    testImplementation libs.spring.boot.starter.test
+}
