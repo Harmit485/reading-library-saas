@@ -13,7 +13,12 @@ import { test, expect, type Page, type APIRequestContext } from '@playwright/tes
  * librarian's clicks would trigger.
  */
 
-const OWNER = { email: 'owner@bn.in', password: 'bn-pass-1234' };
+// Defaults to the seeded demo tenant; override for another environment with
+// E2E_OWNER_EMAIL / E2E_OWNER_PASSWORD (see docs/DEPLOYMENT.md).
+const OWNER = {
+  email: process.env.E2E_OWNER_EMAIL ?? 'owner@sankalplibrary.in',
+  password: process.env.E2E_OWNER_PASSWORD ?? 'Sankalp@2026',
+};
 
 async function login(page: Page): Promise<string> {
   await page.goto('/login');
