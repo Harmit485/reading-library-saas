@@ -27,6 +27,27 @@ public class BillingQueryImpl implements BillingQuery {
   }
 
   @Override
+  public Map<String, BigDecimal> netBySubscription(java.util.Collection<String> subscriptionIds) {
+    if (subscriptionIds == null || subscriptionIds.isEmpty()) {
+      return Map.of();
+    }
+    java.util.Set<String> wanted = new java.util.HashSet<>(subscriptionIds);
+    Map<String, BigDecimal> net = new LinkedHashMap<>();
+    for (String id : wanted) {
+      net.put(id, BigDecimal.ZERO);
+    }
+    for (Payment p : payments.findByTenantId(TenantContext.require())) {
+      if (p.getSubscriptionId() == null || !wanted.contains(p.getSubscriptionId())) {
+        continue;
+      }
+      BigDecimal delta =
+          Payment.REFUND.equals(p.getType()) ? p.getAmount().negate() : p.getAmount();
+      net.merge(p.getSubscriptionId(), delta, BigDecimal::add);
+    }
+    return net;
+  }
+
+  @Override
   public List<PaymentView> paymentsByMember(String memberId) {
     return payments.findByTenantIdAndMemberId(TenantContext.require(), memberId).stream()
         .map(

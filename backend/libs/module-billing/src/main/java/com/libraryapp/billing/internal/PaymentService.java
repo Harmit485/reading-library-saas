@@ -220,8 +220,10 @@ public class PaymentService {
     List<DueLine> lines = new ArrayList<>();
 
     for (SubscriptionBillingView sub : membership.allActiveSubscriptions()) {
+      // Everything chargeable — plan price plus any joining fee and deposit still unpaid —
+      // so this matches the amount the collect-payment form defaults to.
       BigDecimal paid = paidForSubscription(sub.subscriptionId());
-      BigDecimal outstanding = sub.price().subtract(paid);
+      BigDecimal outstanding = sub.totalChargeable().subtract(paid);
       if (outstanding.signum() <= 0) {
         continue;
       }

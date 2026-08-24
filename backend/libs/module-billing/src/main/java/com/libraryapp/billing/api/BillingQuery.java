@@ -18,4 +18,10 @@ public interface BillingQuery {
 
   /** A member's payment history (DPDP export). */
   java.util.List<PaymentView> paymentsByMember(String memberId);
+
+  /**
+   * Net collected (payments minus refunds) for each of the given subscriptions. Used to attribute
+   * revenue to the seats a subscription actually occupied.
+   */
+  Map<String, BigDecimal> netBySubscription(java.util.Collection<String> subscriptionIds);
 }
