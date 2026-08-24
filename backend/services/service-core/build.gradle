@@ -1,0 +1,36 @@
+// service-core — the transactional monolith. Wires all domain modules, exposes
+// the synchronous business API, and PUBLISHES domain events to Kafka. Does NOT
+// depend on notification/analytics services — they consume its events.
+plugins {
+    alias(libs.plugins.spring.boot)
+}
+
+dependencies {
+    implementation project(':platform-core')
+    implementation project(':events-contract')
+    implementation project(':module-identity')
+    implementation project(':module-library')
+    implementation project(':module-membership')
+    implementation project(':module-operations')
+    implementation project(':module-billing')
+    implementation project(':module-expenses')
+    implementation project(':module-marketing')
+
+    implementation libs.spring.kafka
+    implementation libs.spring.boot.starter.actuator
+    runtimeOnly libs.micrometer.registry.prometheus
+    implementation libs.springdoc.openapi
+    implementation libs.awssdk.s3
+    implementation libs.spring.boot.starter.mail
+
+    // Controlled, versioned schema/index migrations.
+    implementation libs.mongock.springboot
+    implementation libs.mongock.mongodb.driver
+
+    testImplementation libs.spring.boot.starter.test
+    testImplementation libs.spring.kafka.test
+    testImplementation libs.archunit.junit5
+    testImplementation libs.testcontainers.junit
+    testImplementation libs.testcontainers.mongodb
+    testImplementation libs.testcontainers.redpanda
+}

@@ -1,0 +1,105 @@
+spring:
+  application:
+    name: service-core
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://root:changeme@localhost:27017/libraryapp_core?authSource=admin}
+      auto-index-creation: true
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 12MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+server:
+  port: ${SERVER_PORT:8081}
+
+# Versioned migrations. Scans for @ChangeUnit and records applied ones in
+# mongockChangeLog; auto-index-creation stays on for annotation-driven indexes.
+mongock:
+  migration-scan-package: com.libraryapp.core.migration
+  enabled: ${MONGOCK_ENABLED:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  # Splits /actuator/health into /health/liveness + /health/readiness groups —
+  # what docker-compose.prod.yml's healthcheck and depends_on: condition:
+  # service_healthy probe against.
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Structured JSON logs with tenant/user/request id in MDC (wired in platform-core).
+# Human-readable console is the default; flip to ECS JSON in prod via env.
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:}
+  # Threads MDC into the human-readable console pattern too (structured/ECS mode
+  # already includes it automatically) — keeps the timestamp/logger/message the
+  # default gives you, just widens the level segment.
+  pattern:
+    level: "%5p [%X{requestId:-},%X{tenantId:-},%X{userId:-}]"
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:change-me-dev-only-secret-change-me-dev-only-32b}
+      access-ttl-minutes: ${JWT_ACCESS_TTL_MINUTES:15}
+      refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:30}
+    reset-token-ttl-minutes: ${RESET_TOKEN_TTL_MINUTES:60}
+    invite-token-ttl-days: ${INVITE_TOKEN_TTL_DAYS:7}
+  bootstrap:
+    superadmin:
+      email: ${SUPERADMIN_EMAIL:admin@libraryapp.com}
+      password: ${SUPERADMIN_PASSWORD:changeme-superadmin}
+      full-name: ${SUPERADMIN_FULL_NAME:Platform Admin}
+  tenant:
+    base-domain: ${APP_BASE_DOMAIN:libraryapp.com}
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:http://localhost:5173}
+  email:
+    from: ${EMAIL_FROM:no-reply@libraryapp.com}
+  # Field-level encryption for Aadhaar full numbers (base64, 32 bytes). Absent or
+  # invalid → encryption disabled and only the masked form is stored.
+  field-encryption:
+    key: ${AADHAAR_ENC_KEY:}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    region: ${S3_REGION:us-east-1}
+    access-key: ${S3_ACCESS_KEY:minioadmin}
+    secret-key: ${S3_SECRET_KEY:minioadmin}
+    bucket: ${S3_BUCKET:libraryapp-uploads}
+  # Transactional-outbox relay (see OutboxRelay) — how often it polls for PENDING
+  # events, how many it takes per tick, how long it waits for a single Kafka ack,
+  # and how many failed attempts before giving up and marking an event FAILED.
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:2000}
+    batch-size: ${OUTBOX_BATCH_SIZE:200}
+    send-timeout-seconds: ${OUTBOX_SEND_TIMEOUT_SECONDS:5}
+    max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
