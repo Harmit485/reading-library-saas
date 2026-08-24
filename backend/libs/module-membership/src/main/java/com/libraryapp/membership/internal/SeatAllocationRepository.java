@@ -15,4 +15,10 @@ public interface SeatAllocationRepository extends TenantAwareRepository<SeatAllo
   List<SeatAllocation> findByTenantIdAndStatus(String tenantId, String status);
 
   Optional<SeatAllocation> findByTenantIdAndSubscriptionId(String tenantId, String subscriptionId);
+
+  /** Every stint a member has had, current and past — the occupancy ledger read one way. */
+  List<SeatAllocation> findByTenantIdAndMemberId(String tenantId, String memberId);
+
+  /** Everyone who has ever sat in a seat — the same ledger read the other way. */
+  List<SeatAllocation> findByTenantIdAndSeatId(String tenantId, String seatId);
 }

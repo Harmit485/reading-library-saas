@@ -1,6 +1,7 @@
 package com.libraryapp.membership.internal;
 
 import com.libraryapp.library.api.LibraryQuery;
+import com.libraryapp.library.api.RoomView;
 import com.libraryapp.library.api.SeatView;
 import com.libraryapp.library.api.ShiftView;
 import com.libraryapp.platform.audit.AuditActions;
@@ -56,9 +57,36 @@ public class SubscriptionLifecycleService {
 
   public List<Subscription> list(String memberId) {
     String tenant = TenantContext.require();
-    return memberId != null
-        ? subscriptions.findByTenantIdAndMemberId(tenant, memberId)
-        : subscriptions.findByTenantId(tenant);
+    List<Subscription> subs =
+        memberId != null
+            ? subscriptions.findByTenantIdAndMemberId(tenant, memberId)
+            : subscriptions.findByTenantId(tenant);
+    // Resolve friendly seat/room labels from the library module (cache room names within the call).
+    Map<String, String> roomNameCache = new java.util.HashMap<>();
+    for (Subscription s : subs) {
+      label(s, roomNameCache);
+    }
+    return subs;
+  }
+
+  /**
+   * Fill in the transient "Hall A" / "12" labels the UI shows. Every endpoint that hands a
+   * Subscription back should call this, otherwise the client gets nulls where the list gives names.
+   */
+  private Subscription label(Subscription s, Map<String, String> roomNameCache) {
+    if (s.getSeatId() != null) {
+      library.seat(s.getSeatId()).ifPresent(seat -> s.setSeatNumber(seat.seatNumber()));
+    }
+    if (s.getRoomId() != null) {
+      s.setRoomName(
+          roomNameCache.computeIfAbsent(
+              s.getRoomId(), rid -> library.room(rid).map(RoomView::name).orElse(null)));
+    }
+    return s;
+  }
+
+  private Subscription label(Subscription s) {
+    return label(s, new java.util.HashMap<>());
   }
 
   public BigDecimal cancel(String subscriptionId) {
@@ -66,6 +94,7 @@ public class SubscriptionLifecycleService {
     String priorStatus = sub.getStatus();
     BigDecimal refund = proratedRefund(sub);
     sub.setStatus(Subscription.CANCELLED);
+    sub.setCancelledOn(LocalDate.now());
     sub.setRefundAmount(refund);
     subscriptions.save(sub);
     releaseAllocation(subscriptionId);
@@ -87,7 +116,7 @@ public class SubscriptionLifecycleService {
     }
     sub.setStatus(Subscription.PAUSED);
     sub.setPausedOn(LocalDate.now());
-    return subscriptions.save(sub);
+    return label(subscriptions.save(sub));
   }
 
   public Subscription resume(String subscriptionId) {
@@ -101,7 +130,7 @@ public class SubscriptionLifecycleService {
     sub.setPausedDays(sub.getPausedDays() + (int) allowed);
     sub.setPausedOn(null);
     sub.setStatus(Subscription.ACTIVE);
-    return subscriptions.save(sub);
+    return label(subscriptions.save(sub));
   }
 
   public Subscription transfer(String subscriptionId, String newSeatId) {
@@ -137,14 +166,27 @@ public class SubscriptionLifecycleService {
               throw ApiException.conflict("Target seat is taken for an overlapping shift");
             }
           }
-          allocation.setSeatId(newSeatId);
+          // Close the current stint and open a new one rather than editing the seat
+          // in place — seat_allocations is the occupancy ledger that "who sat here,
+          // and when" is read from, and an in-place edit would rewrite history.
+          allocation.setStatus(SeatAllocation.RELEASED);
+          allocation.setReleasedAt(Instant.now());
+          allocations.save(allocation);
+
+          SeatAllocation moved =
+              new SeatAllocation(newSeatId, sub.getShiftId(), sub.getRoomId(), sub.getMemberId());
+          moved.setSubscriptionId(subscriptionId);
           try {
-            allocations.save(allocation);
+            allocations.save(moved);
           } catch (DuplicateKeyException race) {
+            // Someone claimed the target first — put the member back where they were.
+            allocation.setStatus(SeatAllocation.ACTIVE);
+            allocation.setReleasedAt(null);
+            allocations.save(allocation);
             throw ApiException.conflict("Target seat was just taken");
           }
           sub.setSeatId(newSeatId);
-          return subscriptions.save(sub);
+          return label(subscriptions.save(sub));
         });
   }
 
