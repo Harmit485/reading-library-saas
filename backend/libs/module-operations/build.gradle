@@ -1,0 +1,8 @@
+// module-operations — check-in/out, attendance.
+dependencies {
+    api project(':platform-core')
+    implementation project(':events-contract')
+    implementation project(':module-membership')
+    implementation project(':module-library')
+    testImplementation libs.spring.boot.starter.test
+}
