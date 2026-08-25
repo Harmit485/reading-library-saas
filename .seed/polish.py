@@ -11,6 +11,7 @@ a library someone actually runs, rather than a clean simulation:
 """
 
 import json
+import os
 import random
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -18,13 +19,14 @@ from datetime import date, datetime, timedelta, timezone
 from bson import ObjectId, Int64
 from pymongo import MongoClient
 
+SEED_DIR = os.path.dirname(os.path.abspath(__file__))
 random.seed(4242)
 IST = timezone(timedelta(hours=5, minutes=30))
 TODAY = date(2026, 7, 27)
 
-db = MongoClient("mongodb://root:changeme@localhost:27017/?authSource=admin")["libraryapp_core"]
-T = str(db.tenants.find_one({"slug": "sankalp-library"})["_id"])
-ids = json.load(open("/Users/harmit-khimani/Desktop/reading-library-saas/.seed/ids.json"))
+db = MongoClient("mongodb://root:changeme@localhost:27018/?authSource=admin")["libraryapp_core"]
+T = str(db.tenants.find_one({"slug": "sankalplibrary"})["_id"])
+ids = json.load(open(os.path.join(SEED_DIR, "ids.json")))
 ROOMS = ids["rooms"]
 ROOM_NAME = {v: k for k, v in ROOMS.items()}
 

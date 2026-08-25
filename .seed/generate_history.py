@@ -18,6 +18,7 @@ payment at any time.
 Written straight to Mongo so historical dates land exactly where they belong.
 """
 
+import os
 import random
 import sys
 from datetime import datetime, date, timedelta, timezone
@@ -25,25 +26,26 @@ from datetime import datetime, date, timedelta, timezone
 from bson import ObjectId, Int64
 from pymongo import MongoClient
 
-sys.path.insert(0, "/Users/harmit-khimani/Desktop/reading-library-saas/.seed")
+SEED_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SEED_DIR)
 import photos  # noqa: E402
 import json
 
 SEED = 20260727
 random.seed(SEED)
 
-MONGO = "mongodb://root:changeme@localhost:27017/?authSource=admin"
+MONGO = "mongodb://root:changeme@localhost:27018/?authSource=admin"
 TENANT = None  # filled in from ids.json / tenants collection
 START = date(2025, 2, 1)
 TODAY = date(2026, 7, 27)
 IST = timezone(timedelta(hours=5, minutes=30))
 
-ids = json.load(open("/Users/harmit-khimani/Desktop/reading-library-saas/.seed/ids.json"))
+ids = json.load(open(os.path.join(SEED_DIR, "ids.json")))
 ROOMS, SHIFTS, PLANS = ids["rooms"], ids["shifts"], ids["plans"]
 
 client = MongoClient(MONGO)
 db = client["libraryapp_core"]
-TENANT = str(db.tenants.find_one({"slug": "sankalp-library"})["_id"])
+TENANT = str(db.tenants.find_one({"slug": "sankalplibrary"})["_id"])
 OWNER_ID = str(db.users.find_one({"tenantId": TENANT})["_id"])
 
 # ---------------------------------------------------------------- helpers ---
@@ -527,6 +529,6 @@ json.dump({"tenantId": TENANT,
                         "consent": m["doc"]["customFields"]["photoConsent"],
                         "exam": m["doc"]["customFields"]["targetExam"],
                         "joined": m["joined"].isoformat()} for m in members]},
-          open("/Users/harmit-khimani/Desktop/reading-library-saas/.seed/members.json", "w"))
+          open(os.path.join(SEED_DIR, "members.json"), "w"))
 
 print("written to mongo. sequences: member=%d receipt=%d" % (member_seq, receipt_seq))

@@ -23,17 +23,18 @@ from botocore.client import Config
 from bson import ObjectId, Int64
 from pymongo import MongoClient
 
-sys.path.insert(0, "/Users/harmit-khimani/Desktop/reading-library-saas/.seed")
+SEED_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SEED_DIR)
 import photos  # noqa: E402
 
 random.seed(77)
-CACHE = "/Users/harmit-khimani/Desktop/reading-library-saas/.seed/cache"
+CACHE = os.path.join(SEED_DIR, "cache")
 os.makedirs(CACHE, exist_ok=True)
 IST = timezone(timedelta(hours=5, minutes=30))
 
-db = MongoClient("mongodb://root:changeme@localhost:27017/?authSource=admin")["libraryapp_core"]
-T = str(db.tenants.find_one({"slug": "sankalp-library"})["_id"])
-s3 = boto3.client("s3", endpoint_url="http://localhost:9000",
+db = MongoClient("mongodb://root:changeme@localhost:27018/?authSource=admin")["libraryapp_core"]
+T = str(db.tenants.find_one({"slug": "sankalplibrary"})["_id"])
+s3 = boto3.client("s3", endpoint_url="http://localhost:9010",
                   aws_access_key_id="minioadmin", aws_secret_access_key="minioadmin",
                   config=Config(signature_version="s3v4"), region_name="us-east-1")
 BUCKET = "libraryapp-uploads"

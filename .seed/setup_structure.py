@@ -9,8 +9,10 @@ Replaces the tenant-provisioning defaults with the real layout:
 """
 
 import json
+import os
 import urllib.request
 
+SEED_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE = "http://localhost:8080"
 TOKEN = open("/tmp/sankalp_token").read().strip()
 
@@ -125,5 +127,5 @@ for spec in P:
 
 # --- 5. hand the ids to the data generator ---------------------------------
 out = dict(rooms=rooms, shifts=shifts, plans=created)
-json.dump(out, open("/Users/harmit-khimani/Desktop/reading-library-saas/.seed/ids.json", "w"), indent=1)
+json.dump(out, open(os.path.join(SEED_DIR, "ids.json"), "w"), indent=1)
 print("\nwrote .seed/ids.json")
