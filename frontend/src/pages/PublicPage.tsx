@@ -6,12 +6,36 @@ import type { PublicPageData } from '../lib/types';
 import Icon from '../components/Icon';
 
 /**
- * Deliberately does not use the app's shared glass-panel/btn-primary/chip classes: those carry
- * `:root.dark` overrides (see index.css), so a visitor whose browser previously had the dashboard
- * in dark mode would see this public page half-flip dark too. A marketing page commits to one
- * look regardless of the viewer's app theme preference, so every style here is bespoke and
- * light-only — no `dark:` variants, no shared dashboard-chrome classes.
+ * Styled with the "Reading Room" design tokens (paper & ink), but — unlike the rest of the app —
+ * this visitor-facing page commits to one look regardless of the viewer's app theme. An owner who
+ * previously used the dashboard in dark mode has `dark` persisted on <html>; a marketing page
+ * shouldn't half-flip dark for them, so the light token values are pinned on the root wrapper
+ * below. That keeps the shared semantic class names (bg-card, text-primary, …) while forcing the
+ * intended paper palette. No shared dark overrides leak in.
  */
+const LIGHT_TOKENS = {
+  '--background': '42 40% 97%',
+  '--foreground': '40 12% 13%',
+  '--card': '40 40% 98%',
+  '--card-foreground': '40 12% 13%',
+  '--muted': '40 22% 93%',
+  '--muted-foreground': '40 8% 38%',
+  '--accent': '40 22% 90%',
+  '--accent-foreground': '40 12% 13%',
+  '--border': '38 22% 86%',
+  '--input': '38 22% 84%',
+  '--ring': '158 33% 27%',
+  '--primary': '158 33% 27%',
+  '--primary-foreground': '42 40% 97%',
+  '--success': '148 28% 36%',
+  '--warning': '35 55% 48%',
+  '--destructive': '0 42% 49%',
+  '--destructive-foreground': '42 40% 97%',
+  '--ochre': '33 52% 50%',
+  '--ochre-foreground': '40 20% 10%',
+  colorScheme: 'light',
+} as React.CSSProperties;
+
 export default function PublicPage() {
   const { slug = '' } = useParams();
   const [enq, setEnq] = useState({ name: '', mobile: '', email: '', message: '' });
@@ -69,8 +93,7 @@ export default function PublicPage() {
   const d = page.data;
   const { library: lib, availability: av } = d;
   const cheapestPrice = d.plans.length > 0 ? Math.min(...d.plans.map((p) => p.price)) : null;
-  const heroPhoto = d.galleryPhotos[0];
-  const aboutPhoto = d.galleryPhotos[1];
+  const aboutPhoto = d.galleryPhotos[1] ?? d.galleryPhotos[0];
   const year = new Date().getFullYear();
   const scarce = av.totalSeats > 0 && av.available > 0 && av.available <= Math.max(2, Math.round(av.totalSeats * 0.15));
   const seatsLabel =
@@ -106,27 +129,36 @@ export default function PublicPage() {
   ].filter(Boolean) as { label: string; icon: Parameters<typeof Icon>[0]['name']; urgent?: boolean; live?: boolean }[];
 
   return (
-    <div className="min-h-screen bg-white pb-16 [color-scheme:light] sm:pb-0">
+    <div style={LIGHT_TOKENS} className="paper-grain min-h-screen bg-background pb-16 text-foreground sm:pb-0">
       {/* Nav */}
-      <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/85 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-lg">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <button onClick={() => scrollTo('home')} className="flex min-w-0 items-center gap-2.5">
             {lib.hasLogo ? (
-              <img src={`/api/public/${slug}/logo`} alt={lib.name} className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+              <img src={`/api/public/${slug}/logo`} alt={lib.name} className="h-9 w-9 shrink-0 rounded-[10px] object-cover" />
             ) : (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-                <Icon name="book" size={17} />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground">
+                <Icon name="book" size={18} />
               </span>
             )}
-            <span className="font-display truncate text-lg font-bold tracking-tight text-slate-900">{lib.name}</span>
+            <span className="min-w-0 leading-tight">
+              <span className="font-display block truncate text-lg font-semibold tracking-tight text-foreground">
+                {lib.name}
+              </span>
+              {lib.tagline && (
+                <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  {lib.tagline}
+                </span>
+              )}
+            </span>
           </button>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-7 md:flex">
             {navLinks.map((n) => (
               <button
                 key={n.id}
                 onClick={() => scrollTo(n.id)}
-                className="text-sm font-medium text-slate-600 transition hover:text-indigo-600"
+                className="ink-link text-sm font-medium text-foreground transition hover:text-primary"
               >
                 {n.label}
               </button>
@@ -135,120 +167,98 @@ export default function PublicPage() {
 
           <button
             onClick={() => scrollToEnquiry()}
-            className="shrink-0 rounded-full bg-indigo-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
-            Enquire now
+            Book a seat
+            <Icon name="arrowUpRight" size={15} />
           </button>
         </div>
       </header>
 
       {/* Hero */}
-      <section id="home" className="relative overflow-hidden">
-        {heroPhoto ? (
-          <>
-            <img
-              src={`/api/public/${slug}/gallery/${heroPhoto.id}/photo`}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/30" />
-          </>
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(1100px 500px at 15% -10%, rgba(99,102,241,0.14), transparent), radial-gradient(900px 500px at 100% 0%, rgba(20,184,166,0.12), transparent)',
-            }}
-          />
+      <section id="home" className="mx-auto max-w-6xl px-5 pt-16 pb-10 sm:px-8 sm:pt-24">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ochre">
+          {[lib.address, lib.tagline].filter(Boolean)[0] ?? 'Reading Library'}
+        </p>
+        <h1 className="font-display animate-rise mt-5 max-w-4xl text-5xl font-semibold leading-[1.03] tracking-tight sm:text-7xl">
+          {lib.name}
+        </h1>
+        {lib.about && (
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">{lib.about}</p>
         )}
-
-        <div
-          className={`relative mx-auto max-w-6xl px-5 py-24 sm:px-8 sm:py-32 ${heroPhoto ? 'min-h-[560px] flex items-center' : ''}`}
-        >
-          <div>
-            {lib.tagline && (
-              <p
-                className={`mb-5 inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wide ${
-                  heroPhoto ? 'bg-white/15 text-white backdrop-blur' : 'bg-indigo-50 text-indigo-700'
-                }`}
-              >
-                {lib.tagline}
-              </p>
-            )}
-            <h1
-              className={`font-display max-w-3xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl ${
-                heroPhoto ? 'text-white' : 'text-slate-900'
-              }`}
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => scrollToEnquiry()}
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-base font-semibold text-primary-foreground transition hover:bg-primary/90"
+          >
+            Enquire · Book a seat
+            <Icon name="arrowUpRight" size={17} />
+          </button>
+          {d.galleryPhotos.length > 0 && (
+            <button
+              onClick={() => scrollTo('gallery')}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-6 py-3.5 text-base font-semibold text-foreground transition hover:bg-accent"
             >
-              {lib.name}
-            </h1>
-            {lib.about && (
-              <p className={`mt-6 max-w-xl text-lg leading-relaxed sm:text-xl ${heroPhoto ? 'text-white/90' : 'text-slate-600'}`}>
-                {lib.about}
-              </p>
-            )}
-            <div className="mt-9 flex flex-wrap items-center gap-5">
-              <button
-                onClick={() => scrollToEnquiry()}
-                className="rounded-full bg-indigo-600 px-7 py-3.5 text-base font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-xl"
-              >
-                Enquire / book a seat
-              </button>
-              {lib.mapsUrl && (
-                <a
-                  href={lib.mapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`text-base font-semibold ${heroPhoto ? 'text-white' : 'text-slate-700'} hover:underline`}
-                >
-                  Get directions ↗
-                </a>
-              )}
-            </div>
-          </div>
+              See the space
+            </button>
+          )}
+          {lib.mapsUrl && (
+            <a
+              href={lib.mapsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="ink-link inline-flex items-center gap-1 px-1 text-base font-semibold text-foreground"
+            >
+              Get directions <Icon name="arrowUpRight" size={16} />
+            </a>
+          )}
         </div>
-      </section>
 
-      {/* Trust strip */}
-      {trustStats.length > 0 && (
-        <section className="border-y border-slate-100 bg-slate-50">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 sm:px-8 md:grid-cols-4">
+        {/* Info tiles */}
+        {trustStats.length > 0 && (
+          <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {trustStats.map((s) => (
-              <div key={s.label} className="flex items-center gap-3">
+              <div
+                key={s.label}
+                className="paper-grain relative flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-sm"
+              >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-sm ${
-                    s.urgent ? 'bg-amber-100 text-amber-700' : 'bg-white text-indigo-600'
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] ${
+                    s.urgent ? 'bg-warning/15 text-warning' : 'bg-accent text-primary'
                   }`}
                 >
                   {s.live ? (
                     <span className="relative flex h-2.5 w-2.5">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
                     </span>
                   ) : (
-                    <Icon name={s.icon} size={17} />
+                    <Icon name={s.icon} size={20} />
                   )}
                 </span>
-                <p className={`text-sm font-semibold leading-snug ${s.urgent ? 'text-amber-700' : 'text-slate-700'}`}>
+                <p
+                  className={`text-sm font-semibold leading-snug ${s.urgent ? 'text-warning' : 'text-foreground'}`}
+                >
                   {s.label}
                 </p>
               </div>
             ))}
           </div>
-        </section>
-      )}
+        )}
+      </section>
 
       {/* About */}
       {lib.about && (
-        <section id="about" className="bg-white py-20 sm:py-28">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
+        <section id="about" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div>
               <Eyebrow>About us</Eyebrow>
-              <h2 className="font-display mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Why {lib.name}</h2>
-              <p className="mt-5 text-lg leading-relaxed text-slate-600">{lib.about}</p>
+              <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                Why {lib.name}
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{lib.about}</p>
               {lib.timings && (
-                <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-slate-500">
+                <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                   <Icon name="shifts" size={15} /> {lib.timings}
                 </p>
               )}
@@ -258,15 +268,13 @@ export default function PublicPage() {
                 src={`/api/public/${slug}/gallery/${aboutPhoto.id}/photo`}
                 alt={aboutPhoto.caption ?? lib.name}
                 loading="lazy"
-                className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-2xl shadow-slate-900/10"
+                className="aspect-[4/3] w-full rounded-2xl border border-border object-cover shadow-[var(--shadow-paper-lg)]"
               />
             ) : (
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[28px] bg-gradient-to-br from-indigo-50 via-white to-teal-50">
-                <div className="flex h-full items-center justify-center">
-                  <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-indigo-600 text-white shadow-xl shadow-indigo-600/20">
-                    <Icon name="book" size={32} />
-                  </span>
-                </div>
+              <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl border border-border bg-muted">
+                <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <Icon name="book" size={32} />
+                </span>
               </div>
             )}
           </div>
@@ -275,17 +283,22 @@ export default function PublicPage() {
 
       {/* Amenities */}
       {(lib.amenities.length > 0 || lib.timings) && (
-        <section id="amenities" className="bg-slate-50 py-20 sm:py-28">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-xl text-center mx-auto">
-              <Eyebrow center>What's included</Eyebrow>
-              <h2 className="font-display mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Made for focused study</h2>
-            </div>
-            <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {lib.timings && <FeatureCard icon="shifts" label={lib.timings} />}
-              {lib.amenities.map((a) => (
-                <FeatureCard key={a} icon="check" label={a} />
-              ))}
+        <section id="amenities" className="border-y border-border bg-muted/40">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
+              <div>
+                <Eyebrow>Amenities</Eyebrow>
+                <h2 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
+                  Everything you need to sit still and study.
+                </h2>
+                <p className="mt-4 text-base text-muted-foreground">Small comforts, quietly maintained.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {lib.timings && <FeatureCard icon="shifts" label={lib.timings} />}
+                {lib.amenities.map((a) => (
+                  <FeatureCard key={a} icon="check" label={a} />
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -293,22 +306,24 @@ export default function PublicPage() {
 
       {/* Gallery */}
       {d.galleryPhotos.length > 0 && (
-        <section id="gallery" className="bg-white py-20 sm:py-28">
+        <section id="gallery" className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <Eyebrow>Take a look</Eyebrow>
-            <h2 className="font-display mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Inside the library</h2>
+            <Eyebrow>The space</Eyebrow>
+            <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              A walk through {lib.name}.
+            </h2>
           </div>
           {/* Full-bleed, continuously auto-scrolling strip — the photo list renders twice back
               to back so the loop point is invisible; hover pauses it for a closer look. */}
           <div className="mt-10 overflow-hidden">
-            <div className="flex w-max gap-5 animate-marquee-right">
+            <div className="flex w-max gap-4 animate-marquee-right">
               {[...d.galleryPhotos, ...d.galleryPhotos].map((g, i) => (
                 <img
                   key={`${g.id}-${i}`}
                   src={`/api/public/${slug}/gallery/${g.id}/photo`}
                   alt={g.caption ?? lib.name}
                   loading="lazy"
-                  className="h-72 w-[26rem] shrink-0 rounded-2xl object-cover shadow-lg shadow-slate-900/10"
+                  className="h-64 w-[24rem] shrink-0 rounded-2xl border border-border object-cover shadow-[var(--shadow-paper)]"
                 />
               ))}
             </div>
@@ -318,36 +333,41 @@ export default function PublicPage() {
 
       {/* Plans */}
       {d.plans.length > 0 && (
-        <section id="plans" className="bg-slate-50 py-20 sm:py-28">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-xl text-center mx-auto">
-              <Eyebrow center>Membership</Eyebrow>
-              <h2 className="font-display mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Plans that fit your schedule</h2>
+        <section id="plans" className="border-y border-border bg-muted/40">
+          <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+            <div className="mx-auto max-w-xl text-center">
+              <Eyebrow center>Pricing</Eyebrow>
+              <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                Simple, honest plans.
+              </h2>
+              <p className="mt-3 text-base text-muted-foreground">No hidden fees. Choose the shift that fits you.</p>
             </div>
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
+            <div className="mt-12 grid grid-cols-1 items-start gap-5 sm:grid-cols-3">
               {d.plans.map((p) => {
                 const best = p.price === cheapestPrice;
                 return (
                   <div
                     key={p.name}
-                    className={`relative rounded-2xl bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-xl ${
-                      best ? 'ring-2 ring-indigo-600' : 'ring-1 ring-slate-100'
+                    className={`paper-grain relative flex flex-col rounded-2xl bg-card p-7 shadow-[var(--shadow-paper)] ${
+                      best ? 'border-[1.5px] border-primary sm:-mt-2' : 'border border-border'
                     }`}
                   >
                     {best && (
-                      <span className="absolute -top-3 left-7 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white shadow-md">
+                      <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-primary-foreground">
                         Best value
                       </span>
                     )}
-                    <p className="text-base font-semibold text-slate-900">{p.name}</p>
+                    <p className="font-display text-xl font-semibold text-foreground">{p.name}</p>
                     <p className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-4xl font-bold text-slate-900">₹{p.price}</span>
-                      <span className="text-sm text-slate-400">/ {p.durationDays} days</span>
+                      <span className="font-display text-4xl font-semibold tabular-nums text-foreground">₹{p.price}</span>
+                      <span className="text-sm text-muted-foreground">/ {p.durationDays} days</span>
                     </p>
                     <button
                       onClick={() => scrollToEnquiry(`I'm interested in the ${p.name} plan.`)}
-                      className={`mt-6 w-full rounded-full py-2.5 text-sm font-semibold transition ${
-                        best ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      className={`mt-6 w-full rounded-xl py-3 text-sm font-semibold transition ${
+                        best
+                          ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                          : 'border border-border bg-card text-foreground hover:bg-accent'
                       }`}
                     >
                       Choose {p.name}
@@ -362,69 +382,74 @@ export default function PublicPage() {
 
       {/* Stories */}
       {d.stories.length > 0 && (
-        <section id="achievers" className="bg-white py-20 sm:py-28">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-xl text-center mx-auto">
-              <Eyebrow center>Results</Eyebrow>
-              <h2 className="font-display mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Our achievers</h2>
-            </div>
-            <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {d.stories.map((s) => (
-                <div key={s.id} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
-                  <p className="font-display text-3xl leading-none text-indigo-200">&ldquo;</p>
-                  <div className="mt-2 flex gap-4">
-                    {s.hasPhoto ? (
-                      <img
-                        src={`/api/public/${slug}/stories/${s.id}/photo`}
-                        alt={s.name}
-                        className="h-16 w-16 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-600">
-                        {initials(s.name)}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="font-semibold text-slate-900">{s.name}</p>
-                      <p className="text-sm font-medium text-indigo-600">
-                        {[s.exam, s.rank, s.year].filter(Boolean).join(' · ')}
-                      </p>
-                      {s.testimonial && (
-                        <p className="font-display mt-2 text-sm italic leading-snug text-slate-600">{s.testimonial}</p>
-                      )}
-                      {s.videoUrl && (
-                        <a
-                          href={s.videoUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-block text-xs font-semibold text-indigo-600 hover:underline"
-                        >
-                          ▶ Watch story
-                        </a>
-                      )}
+        <section id="achievers" className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <div className="mx-auto max-w-xl text-center">
+            <Eyebrow center>Results</Eyebrow>
+            <h2 className="font-display mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Our achievers
+            </h2>
+          </div>
+          <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {d.stories.map((s) => (
+              <div
+                key={s.id}
+                className="paper-grain relative rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-paper)]"
+              >
+                <p className="font-display text-4xl leading-none text-accent-foreground/20">&ldquo;</p>
+                <div className="mt-2 flex gap-4">
+                  {s.hasPhoto ? (
+                    <img
+                      src={`/api/public/${slug}/stories/${s.id}/photo`}
+                      alt={s.name}
+                      className="h-16 w-16 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-primary">
+                      {initials(s.name)}
                     </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground">{s.name}</p>
+                    <p className="text-sm font-medium text-primary">
+                      {[s.exam, s.rank, s.year].filter(Boolean).join(' · ')}
+                    </p>
+                    {s.testimonial && (
+                      <p className="font-display mt-2 text-sm italic leading-snug text-muted-foreground">{s.testimonial}</p>
+                    )}
+                    {s.videoUrl && (
+                      <a
+                        href={s.videoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="ink-link mt-2 inline-block text-xs font-semibold text-primary"
+                      >
+                        ▶ Watch story
+                      </a>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </section>
       )}
 
       {/* Contact + enquiry */}
-      <section id="contact" className="bg-slate-50 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-xl text-center mx-auto">
-            <Eyebrow center>Get in touch</Eyebrow>
-            <h2 className="font-display mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">Visit or enquire</h2>
-          </div>
-          <div id="enquire" className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl bg-white p-7 shadow-sm ring-1 ring-slate-100">
-              <p className="text-lg font-semibold text-slate-900">Visit us</p>
-              <dl className="mt-5 space-y-3.5 text-sm">
-                {lib.address && <ContactRow emoji="📍" label={lib.address} />}
-                {lib.phone && <ContactRow emoji="📞" label={lib.phone} href={`tel:${lib.phone}`} />}
-                {lib.email && <ContactRow emoji="✉️" label={lib.email} href={`mailto:${lib.email}`} />}
+      <section id="contact" className="border-t border-border bg-muted/40">
+        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+          <div id="enquire" className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
+            <div>
+              <Eyebrow>Enquire</Eyebrow>
+              <h2 className="font-display mt-3 text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
+                Come by for a quiet tour.
+              </h2>
+              <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+                Tell us how you study and we'll show you the space, the seats currently free, and a plan that fits.
+              </p>
+              <dl className="mt-7 space-y-3.5 text-sm">
+                {lib.address && <ContactRow icon="tenant" label={lib.address} />}
+                {lib.phone && <ContactRow icon="leads" label={lib.phone} href={`tel:${lib.phone}`} />}
+                {lib.email && <ContactRow icon="notify" label={lib.email} href={`mailto:${lib.email}`} />}
               </dl>
               <div className="mt-6 flex flex-wrap gap-3">
                 {lib.phone && (
@@ -432,7 +457,7 @@ export default function PublicPage() {
                     href={whatsAppLink(lib.phone, `Hi, I'm interested in ${lib.name}. Could you share more details?`)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                    className="inline-flex items-center gap-2 rounded-xl bg-success px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
                   >
                     💬 Chat on WhatsApp
                   </a>
@@ -442,18 +467,19 @@ export default function PublicPage() {
                     href={lib.mapsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-block rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
+                    className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-accent"
                   >
-                    Open in Maps ↗
+                    Open in Maps <Icon name="arrowUpRight" size={15} />
                   </a>
                 )}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white p-7 shadow-sm ring-1 ring-slate-100">
-              <p className="text-lg font-semibold text-slate-900">Enquire</p>
+            <div className="paper-grain relative rounded-2xl border border-border bg-card p-7 shadow-[var(--shadow-paper-lg)]">
+              <h3 className="font-display text-xl font-semibold text-foreground">Send an enquiry</h3>
+              <p className="mt-1 text-sm text-muted-foreground">We reply within a few hours on working days.</p>
               {enquire.isSuccess ? (
-                <div className="mt-5 rounded-xl bg-emerald-50 px-4 py-4 text-sm text-emerald-800">
+                <div className="mt-5 rounded-xl bg-success/15 px-4 py-4 text-sm font-medium text-success">
                   Thanks! We'll get back to you shortly.
                 </div>
               ) : (
@@ -465,36 +491,36 @@ export default function PublicPage() {
                   className="mt-5 space-y-3"
                 >
                   <input
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition [color-scheme:light] placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
                     placeholder="Your name"
                     required
                     value={enq.name}
                     onChange={(e) => setEnq({ ...enq, name: e.target.value })}
                   />
                   <input
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition [color-scheme:light] placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
                     placeholder="Mobile"
                     required
                     value={enq.mobile}
                     onChange={(e) => setEnq({ ...enq, mobile: e.target.value })}
                   />
                   <input
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition [color-scheme:light] placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
                     placeholder="Email (optional)"
                     value={enq.email}
                     onChange={(e) => setEnq({ ...enq, email: e.target.value })}
                   />
                   <textarea
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition [color-scheme:light] placeholder:text-slate-400 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
-                    rows={2}
-                    placeholder="Message"
+                    className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/25"
+                    rows={3}
+                    placeholder="Tell us a little about what you're preparing for."
                     value={enq.message}
                     onChange={(e) => setEnq({ ...enq, message: e.target.value })}
                   />
                   <button
                     type="submit"
                     disabled={enquire.isPending}
-                    className="w-full rounded-full bg-indigo-600 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
                   >
                     {enquire.isPending ? 'Sending…' : 'Send enquiry'}
                   </button>
@@ -506,36 +532,36 @@ export default function PublicPage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-slate-950">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
-          <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-start sm:justify-between">
+      <footer className="border-t border-border bg-muted/40">
+        <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+          <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5">
               {lib.hasLogo ? (
-                <img src={`/api/public/${slug}/logo`} alt={lib.name} className="h-9 w-9 rounded-lg object-cover" />
+                <img src={`/api/public/${slug}/logo`} alt={lib.name} className="h-8 w-8 rounded-[9px] object-cover" />
               ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-white">
-                  <Icon name="book" size={17} />
+                <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-primary text-primary-foreground">
+                  <Icon name="book" size={16} />
                 </span>
               )}
-              <span className="font-display text-lg font-bold text-white">{lib.name}</span>
+              <span className="font-display text-base font-semibold text-foreground">{lib.name}</span>
             </div>
             <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
               {navLinks.map((n) => (
                 <button
                   key={n.id}
                   onClick={() => scrollTo(n.id)}
-                  className="text-sm font-medium text-slate-400 transition hover:text-white"
+                  className="ink-link text-sm font-medium text-muted-foreground transition hover:text-foreground"
                 >
                   {n.label}
                 </button>
               ))}
             </nav>
           </div>
-          <div className="mt-10 flex flex-col items-center gap-2 border-t border-white/10 pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
-            <p className="text-xs text-slate-500">
+          <div className="mt-8 flex flex-col items-center gap-2 border-t border-border pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
+            <p className="text-xs text-muted-foreground">
               © {year} {lib.name}. All rights reserved.
             </p>
-            <p className="text-xs text-slate-500">Powered by Reading Library</p>
+            <p className="text-xs text-muted-foreground">Powered by Reading Library</p>
           </div>
         </div>
       </footer>
@@ -543,11 +569,14 @@ export default function PublicPage() {
       {/* Mobile sticky action bar — most visitors to a local business page are on mobile, and
           once they scroll past the hero there's otherwise no persistent way to act. */}
       <div
-        className="fixed inset-x-0 bottom-0 z-50 flex border-t border-slate-200 bg-white/95 backdrop-blur-lg sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 flex border-t border-border bg-background/95 backdrop-blur-lg sm:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         {lib.phone && (
-          <a href={`tel:${lib.phone}`} className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-semibold text-slate-600">
+          <a
+            href={`tel:${lib.phone}`}
+            className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-semibold text-muted-foreground"
+          >
             <span aria-hidden>📞</span> Call
           </a>
         )}
@@ -556,14 +585,14 @@ export default function PublicPage() {
             href={whatsAppLink(lib.phone, `Hi, I'm interested in ${lib.name}. Could you share more details?`)}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-semibold text-emerald-600"
+            className="flex flex-1 flex-col items-center gap-0.5 py-2.5 text-xs font-semibold text-success"
           >
             <span aria-hidden>💬</span> WhatsApp
           </a>
         )}
         <button
           onClick={() => scrollToEnquiry()}
-          className="flex flex-1 flex-col items-center gap-0.5 bg-indigo-600 py-2.5 text-xs font-semibold text-white"
+          className="flex flex-1 flex-col items-center gap-0.5 bg-primary py-2.5 text-xs font-semibold text-primary-foreground"
         >
           <span aria-hidden>✉️</span> Enquire
         </button>
@@ -574,29 +603,34 @@ export default function PublicPage() {
 
 function Eyebrow({ children, center }: { children: string; center?: boolean }) {
   return (
-    <p className={`text-xs font-bold uppercase tracking-widest text-indigo-600 ${center ? 'text-center' : ''}`}>{children}</p>
+    <p className={`text-[12px] font-semibold uppercase tracking-[0.16em] text-ochre ${center ? 'text-center' : ''}`}>
+      {children}
+    </p>
   );
 }
 
 function FeatureCard({ icon, label }: { icon: Parameters<typeof Icon>[0]['name']; label: string }) {
   return (
-    <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-md">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-        <Icon name={icon} size={18} />
+    <div className="paper-grain relative rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-paper)] transition hover:-translate-y-0.5">
+      <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-accent text-primary">
+        <Icon name={icon} size={19} />
       </span>
-      <p className="mt-3 text-sm font-semibold text-slate-800">{label}</p>
+      <p className="mt-3 text-sm font-semibold text-foreground">{label}</p>
     </div>
   );
 }
 
-function ContactRow({ emoji, label, href }: { emoji: string; label: string; href?: string }) {
+function ContactRow({ icon, label, href }: { icon: Parameters<typeof Icon>[0]['name']; label: string; href?: string }) {
   const content = (
-    <span className="flex items-center gap-2 text-slate-600">
-      <span>{emoji}</span> {label}
+    <span className="flex items-center gap-3 text-foreground">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-primary">
+        <Icon name={icon} size={16} />
+      </span>
+      {label}
     </span>
   );
   return href ? (
-    <a href={href} className="transition hover:text-indigo-600">
+    <a href={href} className="transition hover:text-primary">
       {content}
     </a>
   ) : (
@@ -621,5 +655,12 @@ function initials(name: string) {
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-h-screen items-center justify-center bg-white text-sm text-slate-500">{children}</div>;
+  return (
+    <div
+      style={LIGHT_TOKENS}
+      className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground"
+    >
+      {children}
+    </div>
+  );
 }

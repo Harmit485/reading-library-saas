@@ -20,8 +20,8 @@ import org.springframework.stereotype.Service;
 
 /**
  * Backs both "forgot password" and tenant-owner invite links with one token mechanism (see {@link
- * SecurityToken}). {@link #requestReset} always appears to succeed regardless of whether the
- * email exists, matching {@code AuthService}'s vague-on-failure convention against enumeration.
+ * SecurityToken}). {@link #requestReset} always appears to succeed regardless of whether the email
+ * exists, matching {@code AuthService}'s vague-on-failure convention against enumeration.
  */
 @Service
 public class PasswordResetService {
@@ -120,7 +120,8 @@ public class PasswordResetService {
         "Password set via " + token.getPurpose().name().toLowerCase() + " link");
   }
 
-  private void issueAndSend(User user, SecurityToken.Purpose purpose, Duration ttl, String subject) {
+  private void issueAndSend(
+      User user, SecurityToken.Purpose purpose, Duration ttl, String subject) {
     tokens.deleteByUserIdAndPurpose(user.getId(), purpose);
     String rawToken = generateRawToken();
     tokens.save(new SecurityToken(user.getId(), hash(rawToken), purpose, Instant.now().plus(ttl)));

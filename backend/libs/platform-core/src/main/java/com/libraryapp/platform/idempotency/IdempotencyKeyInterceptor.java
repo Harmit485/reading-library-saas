@@ -33,7 +33,8 @@ public class IdempotencyKeyInterceptor implements HandlerInterceptor {
   @Override
   public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
       throws IOException {
-    if (!(handler instanceof HandlerMethod hm) || hm.getMethodAnnotation(Idempotent.class) == null) {
+    if (!(handler instanceof HandlerMethod hm)
+        || hm.getMethodAnnotation(Idempotent.class) == null) {
       return true;
     }
     String idemKey = request.getHeader(HEADER);

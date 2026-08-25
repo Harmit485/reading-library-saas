@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="shifts" pageTitle="Shifts" hint-size="100%,100vh">
+<div style="max-width:1180px;margin:0 auto;padding:26px 30px 60px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:26px">
+    <div class="rise-in">
+      <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Library</div>
+      <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Shifts</h1>
+      <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground));max-width:560px">Time windows members can book. A single seat can belong to different members across shifts.</p>
+    </div>
+    <button onClick="{{ openAdd }}" style="display:flex;align-items:center;gap:8px;padding:11px 16px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="plus" style="width:16px;height:16px"></i>Add shift</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+    <sc-for list="{{ shifts }}" as="s" hint-placeholder-count="6">
+      <div class="paper-grain rise-in" style="{{ s.animStyle }}position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
+          <div style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:hsl(var(--ochre)/0.15);color:hsl(var(--ochre))"><i data-lucide="clock" style="width:20px;height:20px"></i></div>
+          <span style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(--muted));color:hsl(var(--muted-foreground))">{{ s.days }}</span>
+        </div>
+        <div class="font-serif" style="font-size:19px;font-weight:600;margin-bottom:4px">{{ s.name }}</div>
+        <div class="tnum" style="font-size:14px;color:hsl(var(--muted-foreground))">{{ s.time }}</div>
+        <div style="height:1px;background:hsl(var(--border));margin:18px 0 14px"></div>
+        <div style="display:flex;justify-content:space-between">
+          <button style="border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:hsl(var(--primary));font-family:inherit;display:flex;align-items:center;gap:5px" class="ink-link"><i data-lucide="pencil" style="width:14px;height:14px"></i>Edit</button>
+          <button style="border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:500;color:hsl(var(--destructive));font-family:inherit">Deactivate</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeAdd }}" style="position:fixed;inset:0;background:hsl(40 20% 5%/0.5);display:flex;align-items:center;justify-content:center;padding:24px;z-index:80;animation:fade-in .2s both">
+    <div onClick="{{ stop }}" class="paper-grain" style="position:relative;width:100%;max-width:440px;background:hsl(var(--popover));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);padding:26px;animation:rise-in .3s both">
+      <h2 class="font-serif" style="margin:0 0 4px;font-size:21px;font-weight:600">Add a shift</h2>
+      <p style="margin:0 0 22px;font-size:13.5px;color:hsl(var(--muted-foreground))">Define a bookable time window.</p>
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Shift name</label>
+      <input placeholder="e.g. Late Night" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit;margin-bottom:16px">
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div style="flex:1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Start</label><input type="time" value="22:00" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+        <div style="flex:1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">End</label><input type="time" value="05:00" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+      </div>
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:8px">Days</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px">
+        <sc-for list="{{ dayChips }}" as="d" hint-placeholder-count="7"><span style="{{ d.style }}">{{ d.label }}</span></sc-for>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closeAdd }}" style="padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit">Cancel</button>
+        <button onClick="{{ closeAdd }}" style="padding:10px 16px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit">Save shift</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { addOpen:false, days:{Mon:true,Tue:true,Wed:true,Thu:true,Fri:true,Sat:true,Sun:false} };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const defs=[
+      {name:'Early Morning',time:'05:00 – 09:00',days:'Mon–Sun'},
+      {name:'Morning',time:'06:00 – 12:00',days:'Mon–Sun'},
+      {name:'Noon',time:'12:00 – 16:00',days:'Mon–Sat'},
+      {name:'Evening',time:'16:00 – 22:00',days:'Mon–Sun'},
+      {name:'Night',time:'22:00 – 05:00',days:'Mon–Sun'},
+      {name:'24×7',time:'00:00 – 23:59',days:'Mon–Sun'},
+    ];
+    const shifts=defs.map((s,i)=>({...s, animStyle:`animation-delay:${i*55}ms;`}));
+    const toggleDay=(d)=>this.setState(st=>({days:{...st.days,[d]:!st.days[d]}}));
+    const dayChips=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>{
+      const on=this.state.days[d];
+      return { label:d, onClick:()=>toggleDay(d), style:`cursor:pointer;padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid ${on?'hsl(var(--primary))':'hsl(var(--input))'};background:${on?'hsl(var(--primary)/0.10)':'transparent'};color:${on?'hsl(var(--primary))':'hsl(var(--muted-foreground))'}` };
+    });
+    return { shifts, dayChips, addOpen:this.state.addOpen,
+      openAdd:()=>this.setState({addOpen:true}), closeAdd:()=>this.setState({addOpen:false}), stop:(e)=>e.stopPropagation() };
+  }
+}
+</script>
+</body>
+</html>

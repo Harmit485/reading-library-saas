@@ -33,10 +33,14 @@ public class FallbackController {
         request.getPath().value());
     Map<String, Object> body =
         Map.of(
-            "timestamp", Instant.now().toString(),
-            "status", 503,
-            "error", "Service Unavailable",
-            "message", service + " is temporarily unavailable, please retry shortly");
+            "timestamp",
+            Instant.now().toString(),
+            "status",
+            503,
+            "error",
+            "Service Unavailable",
+            "message",
+            service + " is temporarily unavailable, please retry shortly");
     return Mono.just(ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(body));
   }
 }

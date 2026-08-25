@@ -47,6 +47,7 @@ class MembershipServiceTest {
   @Mock private SubscriptionRepository subscriptions;
   @Mock private WaitlistRepository waitlist;
   @Mock private MemberKycArtifactService kycArtifacts;
+  @Mock private com.libraryapp.library.api.LibraryQuery library;
 
   private MembershipService service;
 
@@ -62,7 +63,8 @@ class MembershipServiceTest {
             audit,
             subscriptions,
             waitlist,
-            kycArtifacts);
+            kycArtifacts,
+            library);
     TenantContext.set(TENANT);
   }
 

@@ -18,29 +18,33 @@ export default function PublicPageSettingsPage() {
 
   return (
     <div>
-      <div className="mb-5 flex items-end justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title">Public page</h1>
-          <p className="page-subtitle">
-            What visitors see at your library's own web page — make it feel like yours.
-          </p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Growth</p>
+          <h1 className="page-title mt-1.5">Public page settings</h1>
+          <p className="page-subtitle">What prospective members see when they visit your public page — make it feel like yours.</p>
         </div>
         {slug && (
-          <a href={`/p/${slug}`} target="_blank" rel="noreferrer" className="glass-btn">
-            View public page ↗
+          <a
+            href={`/p/${slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-accent"
+          >
+            <Icon name="eye" size={15} /> View live page
           </a>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
         <div className="glass-panel animate-rise p-6">
-          <h2 className="mb-3 section-title">Page content</h2>
+          <h2 className="mb-4 font-display text-lg font-semibold text-foreground">Page content</h2>
           <PublicProfileForm />
         </div>
 
         <div className="glass-panel animate-rise p-6">
-          <h2 className="mb-3 section-title">Photo gallery</h2>
-          <p className="mb-4 -mt-2 text-xs text-slate-400 dark:text-slate-500">
+          <h2 className="font-display text-lg font-semibold text-foreground">Photo gallery</h2>
+          <p className="mb-4 mt-1 text-xs text-muted-foreground">
             Shown as a carousel on the public page. Your logo lives in Profile → Library details.
           </p>
           <FacilityGalleryManager />
@@ -157,7 +161,11 @@ function PublicProfileForm() {
       </div>
 
       {serverError && <p className="field-error">{serverError}</p>}
-      {saved && <p className="text-sm text-emerald-700 dark:text-emerald-300">Saved.</p>}
+      {saved && (
+        <p className="flex items-center gap-1.5 text-sm font-medium text-success">
+          <Icon name="check" size={15} /> Saved.
+        </p>
+      )}
 
       <button type="submit" disabled={isSubmitting} className="btn-primary">
         {isSubmitting ? 'Saving…' : 'Save page content'}
@@ -206,9 +214,9 @@ function FacilityGalleryManager() {
 
   return (
     <div>
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {(photos.data ?? []).map((p) => (
-          <div key={p.id} className="group relative overflow-hidden rounded-xl border border-white/50 dark:border-white/10">
+          <div key={p.id} className="group relative overflow-hidden rounded-xl border border-border">
             <AuthImage
               url={`/api/facility-gallery/${p.id}/photo`}
               alt={p.caption ?? 'Facility photo'}
@@ -224,12 +232,10 @@ function FacilityGalleryManager() {
           </div>
         ))}
         {photos.isError && (
-          <p className="col-span-full text-sm text-rose-600 dark:text-rose-400">
-            Couldn't load photos — try refreshing.
-          </p>
+          <p className="col-span-full text-sm text-destructive">Couldn't load photos — try refreshing.</p>
         )}
         {!photos.isError && (photos.data ?? []).length === 0 && (
-          <p className="col-span-full text-sm text-slate-400 dark:text-slate-500">No photos yet.</p>
+          <p className="col-span-full text-sm text-muted-foreground">No photos yet.</p>
         )}
       </div>
 

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="verify" pageTitle="Compliance review" hint-size="100%,100vh">
+<div style="max-width:1120px;margin:0 auto;padding:26px 30px 60px">
+  <a href="VerifyLibraries.dc.html" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:hsl(var(--muted-foreground));text-decoration:none;margin-bottom:16px" style-hover="color:hsl(var(--foreground))"><i data-lucide="arrow-left" style="width:15px;height:15px"></i>Verification queue</a>
+
+  <div class="rise-in" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+    <div style="display:flex;align-items:center;gap:15px">
+      <span style="display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:13px;background:hsl(var(--accent));color:hsl(var(--primary))"><i data-lucide="library-big" style="width:26px;height:26px"></i></span>
+      <div>
+        <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:6px">Super-admin · lib-042</div>
+        <h1 class="font-serif" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">Kutir Reading Room</h1>
+        <div style="font-size:13px;color:hsl(var(--muted-foreground));margin-top:3px">Rohan Kulkarni · Koramangala, Bengaluru</div>
+      </div>
+    </div>
+    <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:20px;background:hsl(var(--ochre)/0.14);color:hsl(var(--ochre))"><span style="width:7px;height:7px;border-radius:50%;background:hsl(var(--ochre))"></span>Pending review</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h3 class="font-serif" style="margin:2px 0 0;font-size:18px;font-weight:600">Submitted documents</h3>
+      <sc-for list="{{ docs }}" as="d" hint-placeholder-count="4">
+        <div class="paper-grain" style="position:relative;display:flex;align-items:center;gap:16px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:16px">
+          <div style="width:64px;height:64px;border-radius:10px;flex-shrink:0;background:{{ d.bg }};display:flex;align-items:center;justify-content:center"><i data-lucide="{{ d.icon }}" style="width:22px;height:22px;color:hsl(var(--muted-foreground))"></i></div>
+          <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">{{ d.name }}</div><div class="tnum" style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-top:2px">{{ d.meta }}</div></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="{{ d.pill }}">{{ d.state }}</span>
+            <button style="{{ okBtn }}" title="Approve"><i data-lucide="check" style="width:16px;height:16px"></i></button>
+            <button style="{{ noBtn }}" title="Reject"><i data-lucide="x" style="width:16px;height:16px"></i></button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:22px;position:sticky;top:16px">
+      <h3 class="font-serif" style="margin:0 0 16px;font-size:18px;font-weight:600">Decision</h3>
+      <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px">Reviewer notes</label>
+      <textarea placeholder="Add a note for the audit trail…" style="width:100%;height:110px;padding:11px 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit;resize:vertical;line-height:1.5;margin-bottom:16px">Fire NOC expires in 40 days — flag for renewal at next review.</textarea>
+      <button style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:10px" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="shield-check" style="width:16px;height:16px"></i>Approve &amp; verify</button>
+      <button style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border:1px solid hsl(var(--destructive)/0.4);background:hsl(var(--destructive)/0.06);color:hsl(var(--destructive));border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--destructive)/0.12)"><i data-lucide="x-circle" style="width:16px;height:16px"></i>Reject submission</button>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:11.5px;color:hsl(var(--muted-foreground))"><i data-lucide="history" style="width:13px;height:13px"></i>Decisions are recorded in the audit log.</div>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  stripe(h){ return `repeating-linear-gradient(45deg,hsl(${h} 22% 90%),hsl(${h} 22% 90%) 7px,hsl(${h} 22% 85%) 7px,hsl(${h} 22% 85%) 14px)`; }
+  renderVals(){
+    const pill=(st)=>{ const c= st==='Approved'?'--success': st==='Rejected'?'--destructive':'--ochre'; return `font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(${c})/0.14);color:hsl(var(${c}))`; };
+    const defs=[
+      {name:'GST certificate',meta:'PDF · 240 KB · uploaded 20 Jul',icon:'file-text',state:'Approved',h:158},
+      {name:'PAN card',meta:'JPG · 512 KB · uploaded 20 Jul',icon:'credit-card',state:'Approved',h:40},
+      {name:'Rental agreement',meta:'PDF · 1.2 MB · uploaded 20 Jul',icon:'file-signature',state:'Pending',h:33},
+      {name:'Fire safety NOC',meta:'PDF · 380 KB · uploaded 20 Jul',icon:'flame',state:'Pending',h:20},
+    ];
+    const docs=defs.map(d=>({ ...d, bg:this.stripe(d.h), pill:pill(d.state) }));
+    return { docs,
+      okBtn:'display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid hsl(var(--success)/0.4);background:hsl(var(--success)/0.1);color:hsl(var(--success));border-radius:9px;cursor:pointer',
+      noBtn:'display:flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid hsl(var(--destructive)/0.4);background:hsl(var(--destructive)/0.08);color:hsl(var(--destructive));border-radius:9px;cursor:pointer' };
+  }
+}
+</script>
+</body>
+</html>

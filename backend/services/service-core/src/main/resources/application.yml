@@ -3,7 +3,7 @@ spring:
     name: service-core
   data:
     mongodb:
-      uri: ${SPRING_DATA_MONGODB_URI:mongodb://root:changeme@localhost:27017/libraryapp_core?authSource=admin}
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://root:changeme@localhost:27018/libraryapp_core?authSource=admin}
       auto-index-creation: true
     redis:
       host: ${SPRING_DATA_REDIS_HOST:localhost}

@@ -10,7 +10,7 @@ services:
     image: mongo:7
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "27018:27017"   # remapped from 27017 — a kubectl port-forward on this Mac squats on 127.0.0.1:27017
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-changeme}
@@ -50,9 +50,9 @@ services:
       - --overprovisioned
       - --node-id=0
       - --kafka-addr=PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
-      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9095
     ports:
-      - "9092:9092"    # Kafka API (host)
+      - "9095:9092"    # Kafka API (host) — remapped from 9092, held by an unrelated project's Kafka on this Mac
       - "9644:9644"    # admin API
     volumes:
       - redpanda-data:/var/lib/redpanda/data
@@ -79,8 +79,8 @@ services:
     restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
     ports:
-      - "9000:9000"   # S3 API
-      - "9001:9001"   # web console
+      - "9010:9000"   # S3 API (remapped from 9000 — a stock system MinIO already holds that port on this Mac)
+      - "9011:9001"   # web console
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}

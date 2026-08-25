@@ -97,6 +97,15 @@ public class PlanService {
     return plans.save(plan);
   }
 
+  /**
+   * Delete a plan. Existing subscriptions snapshot the plan (name/price/duration) at purchase time,
+   * so removing the plan only takes it off the offerings list and never rewrites history.
+   */
+  public void delete(String id) {
+    Plan plan = plans.findById(id).orElseThrow(() -> ApiException.notFound("Plan not found"));
+    plans.delete(plan);
+  }
+
   /** Null fields are skipped — callers pass only what they're setting (create supplies all). */
   private void requireValidFinancials(
       BigDecimal price,

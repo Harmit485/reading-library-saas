@@ -47,69 +47,96 @@ export default function GalleryPage() {
     onSuccess: invalidate,
   });
 
+  const list = stories.data ?? [];
+
   return (
-    <div>
-      <div className="mb-5 flex items-end justify-between">
+    <div className="flex flex-col lg:h-[calc(100vh-8rem)]">
+      <div className="mb-6 flex shrink-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="page-title">Success gallery</h1>
-          <p className="page-subtitle">Publishing requires the member's consent.</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ochre">Growth</p>
+          <h1 className="page-title mt-1.5">Success gallery</h1>
+          <p className="page-subtitle">
+            Featured on your public page — publishing a story requires the member&apos;s consent.
+          </p>
         </div>
         {slug && (
-          <a href={`/p/${slug}`} target="_blank" rel="noreferrer" className="glass-btn">
-            View public page ↗
+          <a
+            href={`/p/${slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-accent"
+          >
+            <Icon name="eye" size={15} /> View public page
           </a>
         )}
       </div>
 
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
       {candidates.data && candidates.data.length > 0 && (
-        <div className="glass-panel mb-4 p-4 text-sm">
-          <span className="text-slate-500 dark:text-slate-400">Suggested from members with a target exam: </span>
+        <div className="glass-panel mb-5 flex flex-wrap items-center gap-2 p-4">
+          <span className="text-sm text-muted-foreground">Suggested from members with a target exam:</span>
           {candidates.data.map((c) => (
             <button
               key={c.memberId}
               onClick={() => setForm((f) => ({ ...f, name: c.fullName, exam: c.targetExam }))}
-              className="ml-1 rounded-md border border-white/60 bg-white/50 px-2 py-0.5 text-slate-600 hover:bg-white/80 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[12.5px] font-semibold text-muted-foreground transition hover:border-primary hover:bg-primary/5 hover:text-primary"
             >
-              {c.fullName} · {c.targetExam}
+              <Icon name="plus" size={13} /> {c.fullName} · {c.targetExam}
             </button>
           ))}
         </div>
       )}
 
-      {(stories.data ?? []).length === 0 && !stories.isLoading ? (
+      {list.length === 0 && !stories.isLoading ? (
         <EmptyState icon="gallery" title="No stories yet" hint="Add a success story below to feature it on your public page." />
       ) : (
-        <div className="glass-panel animate-rise divide-y divide-white/40 overflow-hidden dark:divide-white/5">
-          {(stories.data ?? []).map((s) => (
-            <div key={s.id} className="group flex items-center justify-between px-5 py-3">
-              <div className="text-sm">
-                <span className="font-medium text-slate-800 dark:text-slate-100">{s.name}</span>
-                <span className="ml-2 text-xs text-slate-400 dark:text-slate-500">
-                  {[s.exam, s.rank, s.year].filter(Boolean).join(' · ')}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
+        <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((s) => (
+            <div key={s.id} className="glass-panel hover-lift group flex flex-col p-5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-display text-[17px] font-semibold leading-tight text-foreground">{s.name}</p>
+                  {[s.exam, s.rank, s.year].filter(Boolean).length > 0 && (
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                      {[s.exam, s.rank, s.year].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                </div>
                 {s.published ? (
-                  <>
-                    <span className="rounded-md border border-emerald-200/60 bg-emerald-50/70 px-1.5 py-0.5 text-[11px] text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300">
-                      published
-                    </span>
-                    <button onClick={() => unpublish.mutate(s.id)} className="glass-btn py-1 text-xs">
-                      Unpublish
-                    </button>
-                  </>
+                  <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-success">
+                    Published
+                  </span>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Draft
+                  </span>
+                )}
+              </div>
+
+              {s.testimonial && (
+                <p className="mt-3 line-clamp-3 text-[13px] italic leading-relaxed text-muted-foreground">
+                  &ldquo;{s.testimonial}&rdquo;
+                </p>
+              )}
+
+              <div className="mt-auto flex items-center gap-2 pt-4">
+                {s.published ? (
+                  <button onClick={() => unpublish.mutate(s.id)} className="glass-btn flex-1 py-1.5 text-xs">
+                    Unpublish
+                  </button>
                 ) : (
                   <button
                     onClick={() => consentThenPublish.mutate(s)}
-                    className="glass-btn py-1 text-xs text-emerald-700 dark:text-emerald-400"
+                    disabled={consentThenPublish.isPending}
+                    className="btn-primary flex-1 py-1.5 text-xs"
                   >
-                    Consent &amp; publish
+                    <Icon name="check" size={14} /> Consent &amp; publish
                   </button>
                 )}
                 <button
                   onClick={() => setEditing(s)}
                   title="Edit story"
-                  className="rounded-lg p-1.5 text-slate-400 opacity-0 transition hover:bg-white/70 hover:text-indigo-600 focus:opacity-100 group-hover:opacity-100 dark:hover:bg-white/10 dark:hover:text-indigo-300"
+                  className="rounded-lg border border-border p-1.5 text-muted-foreground transition hover:bg-accent hover:text-primary"
                 >
                   <Icon name="edit" size={15} />
                 </button>
@@ -126,7 +153,12 @@ export default function GalleryPage() {
         }}
         className="glass-panel mt-5 space-y-3 p-5"
       >
-        <p className="section-title">Add a story</p>
+        <div className="flex items-center gap-3">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon name="plus" size={16} />
+          </span>
+          <h3 className="font-display text-lg font-semibold text-foreground">Add a story</h3>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <Input label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
           <Input label="Exam" value={form.exam} onChange={(v) => setForm({ ...form, exam: v })} />
@@ -143,9 +175,10 @@ export default function GalleryPage() {
           />
         </div>
         <button type="submit" disabled={add.isPending} className="btn-primary">
-          Add story
+          <Icon name="plus" size={16} /> Add story
         </button>
       </form>
+      </div>
 
       {editing && (
         <StoryEditModal

@@ -1,0 +1,97 @@
+/* ============================================================
+   Reading Room — design system tokens
+   Editorial · paper & ink · calm focus
+   All tokens live here. Port straight into Tailwind's
+   theme.extend by mapping hsl(var(--token)).
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --background: 42 40% 97%;  --foreground: 40 12% 13%;
+  --card: 40 40% 98%;        --card-foreground: 40 12% 13%;
+  --popover: 42 40% 98%;     --popover-foreground: 40 12% 13%;
+  --muted: 40 22% 93%;       --muted-foreground: 40 8% 38%;
+  --accent: 40 22% 90%;      --accent-foreground: 40 12% 13%;
+  --border: 38 22% 86%;      --input: 38 22% 84%;   --ring: 158 33% 27%;
+  --primary: 158 33% 27%;    --primary-foreground: 42 40% 97%;
+  --secondary: 40 22% 92%;   --secondary-foreground: 40 12% 13%;
+  --destructive: 0 42% 49%;  --destructive-foreground: 42 40% 97%;
+  --success: 148 28% 36%;    --warning: 35 55% 48%;
+  --ochre: 33 52% 50%;       --ochre-foreground: 40 20% 10%;
+  --chart-1: 158 33% 32%; --chart-2: 33 52% 50%; --chart-3: 40 12% 25%; --chart-4: 20 35% 48%; --chart-5: 210 18% 42%;
+  --sidebar: 42 32% 95%; --sidebar-foreground: 40 12% 18%; --sidebar-primary: 158 33% 27%; --sidebar-border: 38 22% 84%;
+  --radius: 0.875rem;
+  --shadow-paper: 0 1px 2px hsl(40 20% 20% / 0.04), 0 8px 24px -14px hsl(40 25% 15% / 0.10);
+  --shadow-paper-lg: 0 2px 4px hsl(40 20% 20% / 0.05), 0 20px 40px -20px hsl(40 25% 15% / 0.16);
+}
+.dark {
+  --background: 40 20% 7%;   --foreground: 40 25% 89%;
+  --card: 40 18% 10%;        --card-foreground: 40 25% 89%;
+  --popover: 40 18% 11%;     --popover-foreground: 40 25% 89%;
+  --muted: 40 12% 15%;       --muted-foreground: 40 10% 62%;
+  --accent: 40 12% 17%;      --accent-foreground: 40 25% 89%;
+  --border: 40 10% 20%;      --input: 40 10% 22%;   --ring: 158 32% 55%;
+  --primary: 158 32% 52%;    --primary-foreground: 40 20% 8%;
+  --secondary: 40 12% 15%;   --secondary-foreground: 40 25% 89%;
+  --destructive: 0 45% 58%;  --destructive-foreground: 42 40% 97%;
+  --success: 148 30% 55%;   --warning: 35 60% 60%;
+  --ochre: 33 60% 62%;       --ochre-foreground: 40 20% 8%;
+  --chart-1: 158 32% 55%; --chart-2: 33 60% 62%; --chart-3: 40 20% 78%; --chart-4: 20 45% 60%; --chart-5: 210 25% 62%;
+  --sidebar: 40 20% 8%; --sidebar-foreground: 40 22% 85%; --sidebar-primary: 158 32% 55%; --sidebar-border: 40 10% 18%;
+  --shadow-paper: 0 1px 2px hsl(0 0% 0% / 0.4), 0 12px 32px -16px hsl(0 0% 0% / 0.55);
+  --shadow-paper-lg: 0 2px 4px hsl(0 0% 0% / 0.5), 0 28px 48px -24px hsl(0 0% 0% / 0.7);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: hsl(var(--primary)); text-decoration: none; }
+a:hover { color: hsl(var(--primary)); }
+.font-serif { font-family: 'Fraunces', Georgia, serif; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Paper grain overlay — apply via .paper-grain::before wrapper or the SVG data-uri bg */
+.paper-grain { position: relative; }
+.paper-grain::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.35; mix-blend-mode: multiply; border-radius: inherit;
+}
+.dark .paper-grain::before { mix-blend-mode: screen; opacity: 0.28; }
+
+/* Motion */
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes pulse-dot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.6); opacity: 0.35; } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.rise-in { animation: rise-in 0.55s cubic-bezier(0.22,0.61,0.36,1) both; }
+.skeleton {
+  background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--accent)) 37%, hsl(var(--muted)) 63%);
+  background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; border-radius: 8px;
+}
+
+/* Ink-underline link sweep */
+.ink-link { position: relative; }
+.ink-link::after {
+  content: ""; position: absolute; left: 0; bottom: -2px; height: 1.5px; width: 0;
+  background: currentColor; transition: width 0.35s cubic-bezier(0.22,0.61,0.36,1);
+}
+.ink-link:hover::after { width: 100%; }
+
+*:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important; transform: none !important;
+  }
+}

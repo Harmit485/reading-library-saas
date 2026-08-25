@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="allocate" pageTitle="Allocate seat" hint-size="100%,100vh">
+<div style="max-width:1320px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:22px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">People</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Allocate a seat</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Pick a room, choose a free seat, assign it to a member. Waitlist supported.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.5fr 0.9fr 1fr;gap:16px;align-items:start">
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="margin:0 0 14px;font-size:17px;font-weight:600">Room &amp; seat matrix</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+        <sc-for list="{{ roomChips }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.onClick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:7px"><span style="{{ l.dot }}"></span><span style="font-size:12px;color:hsl(var(--muted-foreground))">{{ l.label }}</span><span class="tnum" style="font-size:12.5px;font-weight:600">{{ l.count }}</span></div></sc-for>
+      </div>
+      <div style="{{ gridStyle }}">
+        <sc-for list="{{ seats }}" as="s" hint-placeholder-count="40">
+          <button onClick="{{ s.click }}" style="{{ s.style }}">
+            <sc-if value="{{ s.occupied }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:currentColor"></span></sc-if>
+            {{ s.label }}
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}position:sticky;top:16px">
+      <h3 class="font-serif" style="margin:0 0 16px;font-size:17px;font-weight:600">Assignment</h3>
+      <label style="{{ lbl }}">Shift</label>
+      <select style="{{ inp }}margin-bottom:14px"><option>Morning · 6–12</option><option>Evening · 4–10</option><option>Night · 10–5</option><option>24×7</option></select>
+      <label style="{{ lbl }}">Plan</label>
+      <select style="{{ inp }}margin-bottom:18px"><option>Monthly · Morning — ₹2,400</option><option>24×7 Monthly — ₹4,200</option></select>
+
+      <div style="border:1px dashed hsl(var(--border));border-radius:12px;padding:16px;margin-bottom:18px">
+        <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:12px">Seat / Member</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="flex:1;text-align:center"><div class="font-serif tnum" style="{{ seatBig }}">{{ chosenSeat }}</div><div style="font-size:11px;color:hsl(var(--muted-foreground))">seat</div></div>
+          <i data-lucide="arrow-right" style="width:18px;height:18px;color:hsl(var(--muted-foreground));flex-shrink:0"></i>
+          <div style="flex:1.4;text-align:center"><div class="font-serif" style="{{ memBig }}">{{ chosenMember }}</div><div style="font-size:11px;color:hsl(var(--muted-foreground))">{{ chosenMemberId }}</div></div>
+        </div>
+      </div>
+
+      <button style="{{ allocBtn }}"><i data-lucide="{{ allocIconName }}" style="width:16px;height:16px"></i>{{ allocLabel }}</button>
+      <p style="margin:12px 0 0;text-align:center;font-size:12px;color:hsl(var(--muted-foreground))">{{ hint }}</p>
+    </div>
+
+    <div class="paper-grain rise-in" style="{{ card }}">
+      <h3 class="font-serif" style="margin:0 0 3px;font-size:17px;font-weight:600">Members</h3>
+      <p style="margin:0 0 14px;font-size:12.5px;color:hsl(var(--muted-foreground))">Waiting or past candidates</p>
+      <label style="display:flex;align-items:center;gap:9px;height:40px;padding:0 12px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));margin-bottom:12px">
+        <i data-lucide="search" style="width:15px;height:15px;color:hsl(var(--muted-foreground))"></i>
+        <input value="{{ query }}" onInput="{{ onSearch }}" placeholder="Search members…" style="border:none;background:transparent;outline:none;font-size:13px;color:inherit;width:100%;font-family:inherit">
+      </label>
+      <div style="display:flex;flex-direction:column;gap:4px;max-height:440px;overflow-y:auto">
+        <sc-for list="{{ members }}" as="m" hint-placeholder-count="8">
+          <button onClick="{{ m.click }}" style="{{ m.rowStyle }}">
+            <span style="{{ m.avatarStyle }}">{{ m.initials }}</span>
+            <div style="flex:1;text-align:left"><div style="font-size:13px;font-weight:600">{{ m.name }}</div><div class="tnum" style="font-size:11.5px;color:hsl(var(--muted-foreground))">{{ m.id }} · {{ m.shift }}</div></div>
+            <span style="{{ m.tag }}">{{ m.status }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { room:'main', seat:null, member:null, query:'' };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  rooms(){ return [{id:'main',label:'Main hall',rows:5,cols:8},{id:'ladies',label:'Ladies hall',rows:4,cols:6},{id:'zone',label:'24×7 zone',rows:4,cols:5,full:true},{id:'silent',label:'Silent cabin',rows:2,cols:6}]; }
+  seatsFor(def){ const L='ABCDEFGH'; const a=[]; for(let r=0;r<def.rows;r++)for(let c=0;c<def.cols;c++){ const i=r*def.cols+c; const h=(i*37+7)%100; let st= def.full? (h<92?'occupied':'maintenance') : (h<52?'occupied':h<82?'free':h<91?'maintenance':'inactive'); a.push({label:L[r]+String(c+1).padStart(2,'0'),status:st}); } return a; }
+  memData(){ return [
+    {name:'Aarav Iyer',id:'KTR-0142',shift:'Morning',status:'Active'},
+    {name:'Priya Menon',id:'KTR-0141',shift:'24×7',status:'Active'},
+    {name:'Rahul Deshpande',id:'KTR-0140',shift:'Evening',status:'Expiring'},
+    {name:'Sneha Kulkarni',id:'KTR-0139',shift:'Morning',status:'Overdue'},
+    {name:'Vikram Reddy',id:'KTR-0138',shift:'Noon',status:'Active'},
+    {name:'Ananya Sharma',id:'KTR-0137',shift:'Morning',status:'Active'},
+    {name:'Karthik Subramanian',id:'KTR-0136',shift:'Night',status:'Overdue'},
+    {name:'Nikita Joshi',id:'KTR-0135',shift:'24×7',status:'Expiring'},
+    {name:'Farhan Ahmed',id:'KTR-0134',shift:'Noon',status:'Inactive'},
+  ]; }
+  av(i){ const a=['--chart-1','--chart-2','--chart-4','--chart-5','--ochre']; return a[i%a.length]; }
+  renderVals(){
+    const def=this.rooms().find(r=>r.id===this.state.room);
+    const raw=this.seatsFor(def);
+    const counts={free:0,occupied:0,maintenance:0,inactive:0}; raw.forEach(s=>counts[s.status]++);
+    const sb='position:relative;display:flex;align-items:center;justify-content:center;height:52px;border-radius:11px;font-size:11.5px;font-weight:600;font-family:inherit;border:1px solid transparent;transition:transform .12s;';
+    const styleFor=(st,sel)=>{
+      if(sel) return sb+'background:hsl(var(--ochre));color:hsl(var(--ochre-foreground));border-color:hsl(var(--ochre));transform:scale(1.04);cursor:pointer';
+      if(st==='free') return sb+'background:hsl(var(--success)/0.14);border-color:hsl(var(--success)/0.35);color:hsl(var(--success));cursor:pointer';
+      if(st==='occupied') return sb+'background:hsl(var(--primary));color:hsl(var(--primary-foreground));cursor:not-allowed';
+      if(st==='maintenance') return sb+'background:hsl(var(--warning)/0.18);border-color:hsl(var(--warning)/0.4);color:hsl(var(--warning));cursor:not-allowed';
+      return sb+'background:hsl(var(--muted));color:hsl(var(--muted-foreground));cursor:not-allowed';
+    };
+    const seats=raw.map(s=>({ ...s, occupied:s.status==='occupied', style:styleFor(s.status, this.state.seat===s.label),
+      click: s.status==='free' ? (()=>this.setState({seat:s.label})) : (()=>{}) }));
+    const legend=[['Free','--success','free'],['Occupied','--primary','occupied'],['Maintenance','--warning','maintenance'],['Inactive','--muted-foreground','inactive']]
+      .map(([label,c,k])=>({label,count:counts[k],dot:`width:11px;height:11px;border-radius:4px;background:hsl(var(${c}))`}));
+
+    const roomChips=this.rooms().map(r=>({ label:r.label, onClick:()=>this.setState({room:r.id,seat:null}),
+      style:`padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid ${this.state.room===r.id?'hsl(var(--primary))':'hsl(var(--border))'};background:${this.state.room===r.id?'hsl(var(--primary)/0.10)':'hsl(var(--card))'};color:${this.state.room===r.id?'hsl(var(--primary))':'hsl(var(--muted-foreground))'}` }));
+
+    const tagFor=(st)=>{ const m={Active:'--success',Expiring:'--ochre',Overdue:'--destructive',Inactive:'--muted-foreground'}; const c=m[st]; return `font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:20px;background:hsl(var(${c})/0.14);color:hsl(var(${c}))`; };
+    const q=this.state.query.toLowerCase();
+    const members=this.memData().filter(m=>!q||m.name.toLowerCase().includes(q)||m.id.toLowerCase().includes(q)).map((m,i)=>{
+      const sel=this.state.member&&this.state.member.id===m.id;
+      return { ...m, initials:m.name.split(' ').map(w=>w[0]).slice(0,2).join(''),
+        avatarStyle:`display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;flex-shrink:0;font-size:11px;font-weight:600;background:hsl(var(${this.av(i)})/0.16);color:hsl(var(${this.av(i)}))`,
+        tag:tagFor(m.status),
+        rowStyle:`display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;cursor:pointer;font-family:inherit;color:inherit;border:1px solid ${sel?'hsl(var(--primary))':'transparent'};background:${sel?'hsl(var(--primary)/0.08)':'transparent'};transition:background .15s`,
+        click:()=>this.setState({member:m}) };
+    });
+
+    const full=def.full;
+    const chosenSeat=this.state.seat||'—';
+    const mem=this.state.member;
+    const ready=this.state.seat&&mem&&!full;
+    const allocBtnBase='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border:none;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;';
+    return {
+      card:'position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:42px;padding:0 12px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:13.5px;color:inherit;font-family:inherit',
+      seats, legend, roomChips, gridStyle:`display:grid;grid-template-columns:repeat(${def.cols},1fr);gap:9px`,
+      members, query:this.state.query, onSearch:(e)=>this.setState({query:e.target.value}),
+      chosenSeat, seatBig:`font-size:26px;font-weight:600;color:${this.state.seat?'hsl(var(--ochre))':'hsl(var(--muted-foreground))'}`,
+      chosenMember: mem?mem.name:'—', chosenMemberId: mem?mem.id:'pick a member', memBig:`font-size:16px;font-weight:600;color:${mem?'hsl(var(--foreground))':'hsl(var(--muted-foreground))'}`,
+      allocLabel: full?'Join waitlist' : 'Allocate seat',
+      allocBtn: allocBtnBase + (full ? 'background:hsl(var(--ochre));color:hsl(var(--ochre-foreground));' : ready ? 'background:hsl(var(--primary));color:hsl(var(--primary-foreground));' : 'background:hsl(var(--muted));color:hsl(var(--muted-foreground));cursor:not-allowed;'),
+      allocIconName: full ? 'clock' : 'check',
+      hint: full ? 'This room is full — the member joins the waitlist.' : this.state.seat ? (mem?'Ready to allocate.':'Pick a member on the right.') : 'Pick a free seat on the left.',
+    };
+  }
+}
+</script>
+</body>
+</html>

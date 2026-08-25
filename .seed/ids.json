@@ -1,0 +1,23 @@
+{
+ "rooms": {
+  "Main Hall": "6a8dd35609b7196f6e1f2f2f",
+  "Ladies Hall": "6a8dd35609b7196f6e1f2f80",
+  "AC Reading Room": "6a8dd35609b7196f6e1f2fa4"
+ },
+ "shifts": {
+  "Morning": "6a8dd24909b7196f6e1f2e78",
+  "Full Day": "6a8dd24909b7196f6e1f2e7a",
+  "Evening": "6a8dd24909b7196f6e1f2e79"
+ },
+ "plans": {
+  "Main Hall \u2014 Full Day (Monthly)": "6a8dd35609b7196f6e1f2fb9",
+  "Main Hall \u2014 Morning (Monthly)": "6a8dd35609b7196f6e1f2fba",
+  "Main Hall \u2014 Evening (Monthly)": "6a8dd35609b7196f6e1f2fbb",
+  "Main Hall \u2014 Full Day (Quarterly)": "6a8dd35609b7196f6e1f2fbc",
+  "Ladies Hall \u2014 Full Day (Monthly)": "6a8dd35609b7196f6e1f2fbd",
+  "Ladies Hall \u2014 Morning (Monthly)": "6a8dd35609b7196f6e1f2fbe",
+  "Ladies Hall \u2014 Full Day (Quarterly)": "6a8dd35609b7196f6e1f2fbf",
+  "AC Reading Room \u2014 Full Day (Monthly)": "6a8dd35609b7196f6e1f2fc0",
+  "AC Reading Room \u2014 Full Day (Quarterly)": "6a8dd35609b7196f6e1f2fc1"
+ }
+}

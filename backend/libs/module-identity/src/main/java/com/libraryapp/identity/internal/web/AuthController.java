@@ -67,8 +67,8 @@ public class AuthController {
   public record ForgotPasswordRequest(@NotBlank @Email String email) {}
 
   /**
-   * Always responds 202 whether or not the email exists — same enumeration-resistance principle
-   * as {@code AuthService#login}. Also used to (re)send a tenant-owner invite link.
+   * Always responds 202 whether or not the email exists — same enumeration-resistance principle as
+   * {@code AuthService#login}. Also used to (re)send a tenant-owner invite link.
    */
   @PostMapping("/forgot-password")
   @ResponseStatus(HttpStatus.ACCEPTED)

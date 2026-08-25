@@ -21,7 +21,8 @@ public record MemberListItem(
     String category,
     String statusLabel,
     String planName,
-    String subscriptionEndDate) {
+    String subscriptionEndDate,
+    String currentSeat) {
   public static final String CURRENT = "CURRENT";
   public static final String WAITING = "WAITING";
   public static final String PAST = "PAST";

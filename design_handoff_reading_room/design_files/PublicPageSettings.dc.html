@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="public" pageTitle="Public page" hint-size="100%,100vh">
+<div style="max-width:1240px;margin:0 auto;padding:26px 30px 60px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+    <div class="rise-in">
+      <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Growth</div>
+      <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Public page settings</h1>
+      <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">What prospective members see when they visit your public page.</p>
+    </div>
+    <a href="PublicPage.dc.html" target="_blank" style="display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:11px;font-size:13.5px;font-weight:600;color:inherit;text-decoration:none" style-hover="background:hsl(var(--accent))"><i data-lucide="external-link" style="width:15px;height:15px"></i>View live page</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="paper-grain rise-in" style="{{ card }}">
+        <h3 class="font-serif" style="{{ ch }}">Basics</h3>
+        <label style="{{ lbl }}">Library name</label><input value="{{ name }}" onInput="{{ onName }}" style="{{ inp }}margin-bottom:14px">
+        <label style="{{ lbl }}">Tagline</label><input value="{{ tagline }}" onInput="{{ onTagline }}" style="{{ inp }}margin-bottom:14px">
+        <label style="{{ lbl }}">About</label><textarea onInput="{{ onAbout }}" style="{{ inp }}height:80px;padding:10px 13px;resize:vertical">{{ about }}</textarea>
+        <div style="height:14px"></div>
+        <label style="{{ lbl }}">Address</label><input value="1st Floor, 80 Ft Rd, 5th Block, Koramangala, Bengaluru 560095" style="{{ inp }}margin-bottom:14px">
+        <label style="{{ lbl }}">Hours</label><input value="5:00 AM – 11:30 PM · All 7 days" style="{{ inp }}">
+      </div>
+
+      <div class="paper-grain rise-in" style="{{ card }}">
+        <h3 class="font-serif" style="{{ ch }}">Amenities</h3>
+        <p style="margin:-8px 0 14px;font-size:12.5px;color:hsl(var(--muted-foreground))">Toggle what you offer</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <sc-for list="{{ amenities }}" as="a" hint-placeholder-count="8">
+            <label onClick="{{ a.toggle }}" style="{{ a.rowStyle }}"><span style="{{ a.box }}"><sc-if value="{{ a.on }}" hint-placeholder-val="{{ true }}"><i data-lucide="check" style="width:13px;height:13px;color:hsl(var(--primary-foreground))"></i></sc-if></span><i data-lucide="{{ a.icon }}" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>{{ a.label }}</label>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="paper-grain rise-in" style="{{ card }}">
+        <h3 class="font-serif" style="{{ ch }}">Plans to feature &amp; enquiries</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+          <sc-for list="{{ planRows }}" as="p" hint-placeholder-count="3">
+            <label onClick="{{ p.toggle }}" style="display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border:1px solid hsl(var(--border));border-radius:10px;cursor:pointer;font-size:13.5px;user-select:none">
+              <span style="display:flex;align-items:center;gap:10px"><span style="{{ p.box }}"><sc-if value="{{ p.on }}" hint-placeholder-val="{{ true }}"><i data-lucide="check" style="width:13px;height:13px;color:hsl(var(--primary-foreground))"></i></sc-if></span>{{ p.name }}</span>
+              <span class="tnum" style="font-weight:600;color:hsl(var(--primary))">{{ p.price }}</span>
+            </label>
+          </sc-for>
+        </div>
+        <label onClick="{{ toggleEnquiry }}" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;user-select:none"><span style="display:flex;align-items:center;gap:9px"><i data-lucide="inbox" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>Show enquiry form</span><span style="{{ enqTrack }}"><span style="{{ enqKnob }}"></span></span></label>
+      </div>
+    </div>
+
+    <div class="rise-in" style="position:sticky;top:16px">
+      <div class="paper-grain" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid hsl(var(--border));background:hsl(var(--muted)/0.4)">
+          <span style="width:11px;height:11px;border-radius:50%;background:hsl(var(--destructive))"></span><span style="width:11px;height:11px;border-radius:50%;background:hsl(var(--warning))"></span><span style="width:11px;height:11px;border-radius:50%;background:hsl(var(--success))"></span>
+          <span style="margin-left:8px;font-size:12px;color:hsl(var(--muted-foreground))">kutir.in — live preview</span>
+        </div>
+        <div style="padding:26px 24px">
+          <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:10px">Bengaluru · Koramangala</div>
+          <h2 class="font-serif" style="margin:0;font-size:26px;font-weight:600;letter-spacing:-0.02em">{{ name }}</h2>
+          <p class="font-serif" style="margin:10px 0 0;font-size:15px;font-style:italic;color:hsl(var(--primary))">“{{ tagline }}”</p>
+          <p style="margin:14px 0 0;font-size:13.5px;line-height:1.6;color:hsl(var(--muted-foreground))">{{ about }}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px">
+            <sc-for list="{{ activeAmenities }}" as="a" hint-placeholder-count="6"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:5px 10px;border-radius:20px;background:hsl(var(--accent));color:hsl(var(--accent-foreground))"><i data-lucide="{{ a.icon }}" style="width:12px;height:12px"></i>{{ a.label }}</span></sc-for>
+          </div>
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin:20px 0 10px">Featured plans</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ featured }}" as="p" hint-placeholder-count="2"><div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid hsl(var(--border));border-radius:10px"><span style="font-size:13.5px;font-weight:600">{{ p.name }}</span><span class="tnum font-serif" style="font-size:16px;font-weight:600;color:hsl(var(--primary))">{{ p.price }}</span></div></sc-for>
+          </div>
+          <sc-if value="{{ enquiryOn }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:16px;padding:16px;border:1px dashed hsl(var(--border));border-radius:10px;text-align:center;font-size:12.5px;color:hsl(var(--muted-foreground))">Enquiry form appears here</div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    name:'Kutir Reading Room', tagline:'A quiet corner for deep, patient work.',
+    about:'A quiet, well-lit reading room in the heart of Koramangala. Ergonomic chairs, filter coffee, no distractions.',
+    amenities:{wifi:true,ac:true,power:true,lockers:true,tea:true,chairs:true,cctv:true,open247:true},
+    plans:{daily:true,monthly:true,quarterly:false}, enquiry:true,
+  };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const A=this.state.amenities;
+    const box=(on)=>`display:flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:6px;flex-shrink:0;border:1.5px solid ${on?'hsl(var(--primary))':'hsl(var(--input))'};background:${on?'hsl(var(--primary))':'transparent'}`;
+    const amDefs=[['wifi','High-speed Wi-Fi','wifi'],['ac','Air-conditioned halls','snowflake'],['power','Power backup','zap'],['lockers','Personal lockers','lock'],['tea','Tea & filter coffee','coffee'],['chairs','Ergonomic chairs','armchair'],['cctv','CCTV monitored','shield'],['open247','24×7 access','clock']];
+    const toggleAm=(k)=>this.setState(s=>({amenities:{...s.amenities,[k]:!s.amenities[k]}}));
+    const amenities=amDefs.map(([k,label,icon])=>({ label, icon, on:A[k], toggle:()=>toggleAm(k),
+      rowStyle:`display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid hsl(var(--border));border-radius:10px;cursor:pointer;font-size:13px;user-select:none`, box:box(A[k]) }));
+    const activeAmenities=amDefs.filter(([k])=>A[k]).map(([k,label,icon])=>({label,icon}));
+
+    const planDefs=[['daily','Daily Drop-in','₹200'],['monthly','Morning Monthly','₹2,400'],['quarterly','Quarterly 24×7','₹11,000']];
+    const togglePlan=(k)=>this.setState(s=>({plans:{...s.plans,[k]:!s.plans[k]}}));
+    const planRows=planDefs.map(([k,name,price])=>({ name, price, on:this.state.plans[k], toggle:()=>togglePlan(k), box:box(this.state.plans[k]) }));
+    const _tp=(k)=>togglePlan(k);
+    planRows.forEach((r,i)=>{ r.toggle=()=>togglePlan(planDefs[i][0]); });
+    const featured=planDefs.filter(([k])=>this.state.plans[k]).map(([k,name,price])=>({name,price}));
+    const on=this.state.enquiry;
+    return {
+      card:'position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:22px',
+      ch:'margin:0 0 16px;font-size:18px;font-weight:600',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit',
+      name:this.state.name, tagline:this.state.tagline, about:this.state.about,
+      onName:(e)=>this.setState({name:e.target.value}), onTagline:(e)=>this.setState({tagline:e.target.value}), onAbout:(e)=>this.setState({about:e.target.value}),
+      amenities, activeAmenities, planRows, featured,
+      enquiryOn:on, toggleEnquiry:()=>this.setState(s=>({enquiry:!s.enquiry})),
+      enqTrack:`position:relative;width:40px;height:23px;border-radius:20px;flex-shrink:0;background:${on?'hsl(var(--primary))':'hsl(var(--muted))'};transition:background .2s`,
+      enqKnob:`position:absolute;top:2.5px;left:${on?'19px':'2.5px'};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s`,
+    };
+  }
+}
+</script>
+</body>
+</html>

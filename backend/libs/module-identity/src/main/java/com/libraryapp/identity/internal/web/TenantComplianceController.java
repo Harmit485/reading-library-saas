@@ -67,14 +67,18 @@ public class TenantComplianceController {
   @PreAuthorize("hasRole(T(com.libraryapp.platform.security.Roles).OWNER)")
   public ResponseEntity<byte[]> idProofFile() {
     var f = complianceService.idProofFileBytes(TenantContext.require());
-    return ResponseEntity.ok().contentType(MediaType.parseMediaType(f.contentType())).body(f.content());
+    return ResponseEntity.ok()
+        .contentType(MediaType.parseMediaType(f.contentType()))
+        .body(f.content());
   }
 
   @GetMapping("/business-doc")
   @PreAuthorize("hasRole(T(com.libraryapp.platform.security.Roles).OWNER)")
   public ResponseEntity<byte[]> businessDoc() {
     var f = complianceService.businessDocBytes(TenantContext.require());
-    return ResponseEntity.ok().contentType(MediaType.parseMediaType(f.contentType())).body(f.content());
+    return ResponseEntity.ok()
+        .contentType(MediaType.parseMediaType(f.contentType()))
+        .body(f.content());
   }
 
   /** Audited reveal of the owner's own full (encrypted-at-rest) ID number. */

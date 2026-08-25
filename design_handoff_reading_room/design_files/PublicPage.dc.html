@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<div class="paper-grain" style="position:relative;min-height:100vh;background:hsl(var(--background));color:hsl(var(--foreground));font-family:'Inter',sans-serif">
+
+  <nav style="position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 30px;background:hsl(var(--background)/0.85);backdrop-filter:blur(10px);border-bottom:1px solid hsl(var(--border))">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))"><i data-lucide="book-open" style="width:19px;height:19px"></i></div>
+      <div style="line-height:1.05"><div class="font-serif" style="font-size:17px;font-weight:600;white-space:nowrap">Kutir Reading Room</div><div style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:hsl(var(--muted-foreground))">Koramangala</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:26px">
+      <div style="display:flex;gap:24px">
+        <a href="#plans" class="ink-link" style="font-size:14px;font-weight:500;color:hsl(var(--foreground))">Plans</a>
+        <a href="#amenities" class="ink-link" style="font-size:14px;font-weight:500;color:hsl(var(--foreground))">Amenities</a>
+        <a href="#gallery" class="ink-link" style="font-size:14px;font-weight:500;color:hsl(var(--foreground))">Gallery</a>
+        <a href="#enquire" class="ink-link" style="font-size:14px;font-weight:500;color:hsl(var(--foreground))">Enquire</a>
+      </div>
+      <button onClick="{{ toggleDark }}" style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:10px;cursor:pointer;color:hsl(var(--muted-foreground))" style-hover="background:hsl(var(--accent))"><i data-lucide="{{ themeIcon }}" style="width:17px;height:17px"></i></button>
+      <a href="#enquire" style="display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:10px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:13.5px;font-weight:600;text-decoration:none" style-hover="background:hsl(var(--primary)/0.92)">Book a seat<i data-lucide="arrow-right" style="width:15px;height:15px"></i></a>
+    </div>
+  </nav>
+
+  <section style="max-width:1120px;margin:0 auto;padding:70px 30px 40px">
+    <div style="font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:20px">Koramangala 5th Block · Bengaluru</div>
+    <h1 class="font-serif rise-in" style="margin:0;font-size:clamp(40px,6.5vw,74px);font-weight:600;letter-spacing:-0.03em;line-height:1.02;max-width:900px">A quiet corner for <span style="font-style:italic;color:hsl(var(--primary))">deep, patient</span> work.</h1>
+    <p style="margin:24px 0 0;font-size:17px;line-height:1.65;color:hsl(var(--muted-foreground));max-width:600px">Kutir is a small, well-lit study room for UPSC aspirants, CA students, and anyone who wants to sit down and think without interruption.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:30px">
+      <a href="#enquire" style="display:flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:15px;font-weight:600;text-decoration:none" style-hover="background:hsl(var(--primary)/0.92)">Enquire · Book a seat<i data-lucide="arrow-right" style="width:17px;height:17px"></i></a>
+      <a href="#gallery" style="display:flex;align-items:center;gap:8px;padding:14px 22px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:12px;font-size:15px;font-weight:600;color:inherit;text-decoration:none" style-hover="background:hsl(var(--accent))">See the space</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:44px">
+      <sc-for list="{{ infoTiles }}" as="t" hint-placeholder-count="3">
+        <div class="paper-grain" style="position:relative;display:flex;align-items:center;gap:14px;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:18px">
+          <div style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:11px;background:hsl(var(--accent));color:hsl(var(--primary));flex-shrink:0"><i data-lucide="{{ t.icon }}" style="width:21px;height:21px"></i></div>
+          <div><div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:3px">{{ t.label }}</div><div style="font-size:14px;font-weight:600;color:{{ t.color }}">{{ t.value }}</div></div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="plans" style="max-width:1120px;margin:0 auto;padding:50px 30px;scroll-margin-top:80px">
+    <div style="text-align:center;margin-bottom:40px">
+      <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:12px">Pricing</div>
+      <h2 class="font-serif" style="margin:0;font-size:38px;font-weight:600;letter-spacing:-0.02em">Simple, honest plans.</h2>
+      <p style="margin:12px 0 0;font-size:15px;color:hsl(var(--muted-foreground))">No hidden fees. Cancel anytime. Your first day is on us.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start">
+      <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+        <div class="paper-grain" style="{{ p.cardStyle }}">
+          <sc-if value="{{ p.popular }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:5px 13px;border-radius:20px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))">Most popular</span></sc-if>
+          <div class="font-serif" style="font-size:21px;font-weight:600;margin-bottom:14px">{{ p.name }}</div>
+          <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:20px"><span class="font-serif tnum" style="font-size:42px;font-weight:600;letter-spacing:-0.02em">{{ p.price }}</span><span style="font-size:14px;color:hsl(var(--muted-foreground))">/ {{ p.per }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:11px;margin-bottom:24px">
+            <sc-for list="{{ p.features }}" as="f" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:10px;font-size:14px"><i data-lucide="check" style="width:16px;height:16px;color:hsl(var(--success));flex-shrink:0"></i>{{ f }}</div></sc-for>
+          </div>
+          <a href="#enquire" style="{{ p.btnStyle }}">Choose {{ p.name }}</a>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="amenities" style="max-width:1120px;margin:0 auto;padding:50px 30px;scroll-margin-top:80px">
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:center">
+      <div>
+        <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:12px">Amenities</div>
+        <h2 class="font-serif" style="margin:0;font-size:34px;font-weight:600;letter-spacing:-0.02em;line-height:1.1">Everything you need to sit still and study.</h2>
+        <p style="margin:14px 0 0;font-size:15px;color:hsl(var(--muted-foreground))">Small comforts, quietly maintained.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+        <sc-for list="{{ amenities }}" as="a" hint-placeholder-count="8">
+          <div class="paper-grain" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:12px;box-shadow:var(--shadow-paper);padding:16px">
+            <div style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:hsl(var(--accent));color:hsl(var(--primary));margin-bottom:12px"><i data-lucide="{{ a.icon }}" style="width:19px;height:19px"></i></div>
+            <div style="font-size:13.5px;font-weight:600">{{ a.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" style="padding:50px 0;scroll-margin-top:80px">
+    <div style="max-width:1120px;margin:0 auto;padding:0 30px 24px">
+      <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:12px">The space</div>
+      <h2 class="font-serif" style="margin:0;font-size:34px;font-weight:600;letter-spacing:-0.02em">A walk through Kutir.</h2>
+    </div>
+    <div style="overflow:hidden">
+      <div style="display:flex;gap:16px;width:max-content;animation:marquee 30s linear infinite;padding:0 8px" style-hover="animation-play-state:paused">
+        <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="12"><div style="width:300px;height:210px;flex-shrink:0;border-radius:16px;background:{{ g.bg }};display:flex;align-items:flex-end;padding:14px"><span style="font-family:monospace;font-size:11px;color:hsl(var(--muted-foreground));background:hsl(var(--card));padding:4px 9px;border-radius:6px">{{ g.tag }}</span></div></sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section id="enquire" style="max-width:1120px;margin:0 auto;padding:50px 30px 70px;scroll-margin-top:80px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center">
+      <div>
+        <div style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:12px">Enquire</div>
+        <h2 class="font-serif" style="margin:0;font-size:34px;font-weight:600;letter-spacing:-0.02em;line-height:1.1">Come by for a quiet tour.</h2>
+        <p style="margin:14px 0 24px;font-size:15px;line-height:1.6;color:hsl(var(--muted-foreground))">Tell us your preferred shift and we’ll show you the space, the seats currently free, and a plan that fits how you study.</p>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px"><span style="{{ contactIcon }}"><i data-lucide="phone" style="width:16px;height:16px"></i></span>+91 98450 12345</div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px"><span style="{{ contactIcon }}"><i data-lucide="mail" style="width:16px;height:16px"></i></span>hello@kutir.in</div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px"><span style="{{ contactIcon }}"><i data-lucide="map-pin" style="width:16px;height:16px"></i></span>80 Ft Rd, 5th Block, Koramangala</div>
+        </div>
+      </div>
+      <div class="paper-grain" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);padding:28px">
+        <h3 class="font-serif" style="margin:0 0 3px;font-size:20px;font-weight:600">Send an enquiry</h3>
+        <p style="margin:0 0 20px;font-size:13px;color:hsl(var(--muted-foreground))">We reply within a few hours on working days.</p>
+        <label style="{{ lbl }}">Your name</label><input placeholder="Ananya Joshi" style="{{ inp }}margin-bottom:14px">
+        <div style="display:flex;gap:12px;margin-bottom:14px">
+          <div style="flex:1"><label style="{{ lbl }}">Phone</label><input placeholder="+91 98xxxxxxxx" style="{{ inp }}"></div>
+          <div style="flex:1"><label style="{{ lbl }}">Preferred shift</label><select style="{{ inp }}"><option>Morning</option><option>Evening</option><option>Night</option><option>24×7</option></select></div>
+        </div>
+        <label style="{{ lbl }}">Message</label><textarea placeholder="Tell us a little about what you’re preparing for." style="{{ inp }}height:88px;padding:10px 13px;resize:vertical;margin-bottom:20px"></textarea>
+        <button style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border:none;border-radius:12px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:15px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)">Send enquiry<i data-lucide="send" style="width:16px;height:16px"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid hsl(var(--border));background:hsl(var(--muted)/0.4)">
+    <div style="max-width:1120px;margin:0 auto;padding:28px 30px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div style="display:flex;align-items:center;gap:10px"><div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))"><i data-lucide="book-open" style="width:16px;height:16px"></i></div><span class="font-serif" style="font-size:15px;font-weight:600">Kutir Reading Room</span></div>
+      <div style="font-size:13px;color:hsl(var(--muted-foreground))">© 2026 Kutir · Koramangala, Bengaluru</div>
+      <a href="Login.dc.html" class="ink-link" style="font-size:13px;font-weight:600;color:hsl(var(--foreground));display:flex;align-items:center;gap:6px"><i data-lucide="lock" style="width:14px;height:14px"></i>Owner sign-in</a>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { dark:false };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.setState({dark:d}); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  toggleDark=()=>{ const d=!this.state.dark; document.documentElement.classList.toggle('dark',d); localStorage.setItem('rr-theme',d?'dark':'light'); this.setState({dark:d}); };
+  stripe(h){ return `repeating-linear-gradient(45deg,hsl(${h} 22% 90%),hsl(${h} 22% 90%) 13px,hsl(${h} 22% 85%) 13px,hsl(${h} 22% 85%) 26px)`; }
+  renderVals(){
+    const infoTiles=[
+      {icon:'map-pin',label:'Address',value:'80 Ft Rd, 5th Block, Koramangala',color:'hsl(var(--foreground))'},
+      {icon:'clock',label:'Hours',value:'Open 24×7 · Silent 6–10 AM',color:'hsl(var(--foreground))'},
+      {icon:'armchair',label:'Seats available today',value:'6 of 104 free now',color:'hsl(var(--success))'},
+    ];
+    const planBtn=(pop)=>`display:flex;align-items:center;justify-content:center;height:46px;border-radius:11px;font-size:14px;font-weight:600;text-decoration:none;${pop?'background:hsl(var(--primary));color:hsl(var(--primary-foreground));':'background:hsl(var(--card));color:hsl(var(--foreground));border:1px solid hsl(var(--border));'}`;
+    const base='position:relative;display:flex;flex-direction:column;background:hsl(var(--card));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:26px;';
+    const plansDef=[
+      {name:'Daily pass',price:'₹200',per:'day',popular:false,features:['Any single shift','Locker for the day','Wi-Fi & filter coffee','First day free']},
+      {name:'Monthly',price:'₹2,400',per:'month',popular:true,features:['Reserved seat','Any one shift','Locker access','Silent hours access']},
+      {name:'Quarterly',price:'₹6,600',per:'3 months',popular:false,features:['Reserved seat','Full-day access','Locker access','Priority booking']},
+    ];
+    const plans=plansDef.map(p=>({ ...p, cardStyle: base + (p.popular?'border:1.5px solid hsl(var(--primary));margin-top:11px;':'border:1px solid hsl(var(--border));'), btnStyle:planBtn(p.popular) }));
+    const amenities=[['wifi','High-speed Wi-Fi'],['snowflake','Air conditioning'],['zap','Power backup'],['lock','Personal lockers'],['coffee','Tea & coffee'],['armchair','Ergonomic chairs'],['shield','CCTV & security'],['clock','24×7 access']].map(([icon,label])=>({icon,label}));
+    const gtags=[['Reading hall',40],['Silent cabin',158],['Entrance',33],['Lockers',210],['Tea corner',20],['Terrace',148]];
+    const gallery=[].concat(gtags,gtags).map(([tag,h])=>({tag,bg:this.stripe(h)}));
+    return { infoTiles, plans, amenities, gallery,
+      themeIcon:this.state.dark?'sun':'moon', toggleDark:this.toggleDark,
+      contactIcon:'display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:hsl(var(--accent));color:hsl(var(--primary));flex-shrink:0',
+      lbl:'display:block;font-size:12.5px;font-weight:600;margin-bottom:6px',
+      inp:'width:100%;height:44px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit' };
+  }
+}
+</script>
+</body>
+</html>

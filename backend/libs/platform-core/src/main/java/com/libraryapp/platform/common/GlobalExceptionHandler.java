@@ -113,7 +113,10 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.PAYLOAD_TOO_LARGE, "The uploaded file is too large.", null);
   }
 
-  /** Unparseable JSON body, or a value that can't convert to the target type (e.g. text for a number). */
+  /**
+   * Unparseable JSON body, or a value that can't convert to the target type (e.g. text for a
+   * number).
+   */
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ErrorBody> handleMessageNotReadable(HttpMessageNotReadableException ex) {
     log.warn("Malformed request body: {}", ex.getMessage());
@@ -121,9 +124,11 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(MissingServletRequestParameterException.class)
-  public ResponseEntity<ErrorBody> handleMissingParameter(MissingServletRequestParameterException ex) {
+  public ResponseEntity<ErrorBody> handleMissingParameter(
+      MissingServletRequestParameterException ex) {
     log.warn("Missing required parameter: {}", ex.getParameterName());
-    return build(HttpStatus.BAD_REQUEST, "Missing required parameter: " + ex.getParameterName(), null);
+    return build(
+        HttpStatus.BAD_REQUEST, "Missing required parameter: " + ex.getParameterName(), null);
   }
 
   /** A multipart request is missing a required part — e.g. no {@code file} on a file upload. */
@@ -133,7 +138,9 @@ public class GlobalExceptionHandler {
     return build(HttpStatus.BAD_REQUEST, "Missing required part: " + ex.getRequestPartName(), null);
   }
 
-  /** A path variable or query param couldn't convert to its expected type (e.g. "abc" for an id). */
+  /**
+   * A path variable or query param couldn't convert to its expected type (e.g. "abc" for an id).
+   */
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ErrorBody> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
     log.warn("Invalid value for parameter {}: {}", ex.getName(), ex.getValue());
@@ -141,7 +148,8 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-  public ResponseEntity<ErrorBody> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+  public ResponseEntity<ErrorBody> handleMethodNotSupported(
+      HttpRequestMethodNotSupportedException ex) {
     return build(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed", null);
   }
 
@@ -153,9 +161,9 @@ public class GlobalExceptionHandler {
   }
 
   /**
-   * Spring's PathPatternParser throws this (not a plain 404) for any URL that matches no
-   * controller mapping — without this handler, every typo'd/unmapped path (or routine scanner
-   * traffic) fell through to the generic 500 handler and got logged as an "unhandled exception".
+   * Spring's PathPatternParser throws this (not a plain 404) for any URL that matches no controller
+   * mapping — without this handler, every typo'd/unmapped path (or routine scanner traffic) fell
+   * through to the generic 500 handler and got logged as an "unhandled exception".
    */
   @ExceptionHandler(NoResourceFoundException.class)
   public ResponseEntity<ErrorBody> handleNoResourceFound(NoResourceFoundException ex) {

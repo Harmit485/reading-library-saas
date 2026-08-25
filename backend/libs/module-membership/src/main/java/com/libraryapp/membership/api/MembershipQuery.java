@@ -49,4 +49,16 @@ public interface MembershipQuery {
    * encrypted at rest.
    */
   Optional<Map<String, Object>> memberExport(String memberId);
+
+  /**
+   * Every subscription a member has ever held, with the money terms and dates billing needs to work
+   * out what is still collectable or refundable.
+   */
+  List<SubscriptionLedgerView> subscriptionLedger(String memberId);
+
+  /**
+   * Seat occupancy history. Pass a {@code memberId} to ask "where has this member sat?", or a
+   * {@code seatId} to ask "who has sat in this seat?". Exactly one should be non-null.
+   */
+  List<AllocationPeriodView> allocationHistory(String memberId, String seatId);
 }

@@ -16,8 +16,8 @@ import org.springframework.web.client.RestClientException;
  * <p>Sends a plain-text message, which Meta only delivers within an open 24-hour customer-service
  * window (the member messaged the library's WhatsApp number recently) or to a verified test
  * recipient. Business-initiated messages outside that window (e.g. an unprompted payment
- * confirmation) require a Meta-approved message template instead — that's a manual approval step
- * in Meta Business Manager, not something this code can satisfy on its own.
+ * confirmation) require a Meta-approved message template instead — that's a manual approval step in
+ * Meta Business Manager, not something this code can satisfy on its own.
  */
 @Component
 public class WhatsAppNotificationChannel implements NotificationChannel {
@@ -64,10 +64,14 @@ public class WhatsAppNotificationChannel implements NotificationChannel {
           .contentType(MediaType.APPLICATION_JSON)
           .body(
               Map.of(
-                  "messaging_product", "whatsapp",
-                  "to", toWhatsAppNumber(n.recipientContact()),
-                  "type", "text",
-                  "text", Map.of("body", n.body())))
+                  "messaging_product",
+                  "whatsapp",
+                  "to",
+                  toWhatsAppNumber(n.recipientContact()),
+                  "type",
+                  "text",
+                  "text",
+                  Map.of("body", n.body())))
           .retrieve()
           .toBodilessEntity();
     } catch (RestClientException e) {

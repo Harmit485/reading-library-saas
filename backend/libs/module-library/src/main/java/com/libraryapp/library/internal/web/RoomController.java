@@ -72,6 +72,15 @@ public class RoomController {
     return roomService.seatsOf(id);
   }
 
+  /** Append more seats to a room (added as new rows at the bottom of the grid). */
+  public record AddSeatsRequest(@Positive int count) {}
+
+  @PostMapping("/{id}/seats")
+  @ResponseStatus(HttpStatus.CREATED)
+  public List<Seat> addSeats(@PathVariable String id, @Valid @RequestBody AddSeatsRequest r) {
+    return roomService.addSeats(id, r.count());
+  }
+
   // --- updates --------------------------------------------------------------
 
   public record UpdateRoomRequest(

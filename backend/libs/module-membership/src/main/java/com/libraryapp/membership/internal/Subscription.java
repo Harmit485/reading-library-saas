@@ -3,6 +3,7 @@ package com.libraryapp.membership.internal;
 import com.libraryapp.platform.tenant.TenantAwareDocument;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 /**
@@ -54,6 +55,18 @@ public class Subscription extends TenantAwareDocument {
   private boolean securityDepositRefundable = true;
 
   private BigDecimal refundAmount; // set on cancel
+
+  /**
+   * The day the subscription stopped being usable. Frozen at cancellation so the "days consumed"
+   * calculation doesn't keep growing afterwards; null while the subscription is still running.
+   */
+  private LocalDate cancelledOn;
+
+  // Read-only allocation labels resolved from the library module at query time (not persisted);
+  // let the UI show a friendly "Room-Seat" without a second round-trip. See
+  // SubscriptionLifecycleService#list.
+  @Transient private String roomName;
+  @Transient private String seatNumber;
 
   public String getMemberId() {
     return memberId;
@@ -191,11 +204,35 @@ public class Subscription extends TenantAwareDocument {
     this.securityDepositRefundable = securityDepositRefundable;
   }
 
+  public LocalDate getCancelledOn() {
+    return cancelledOn;
+  }
+
+  public void setCancelledOn(LocalDate cancelledOn) {
+    this.cancelledOn = cancelledOn;
+  }
+
   public BigDecimal getRefundAmount() {
     return refundAmount;
   }
 
   public void setRefundAmount(BigDecimal refundAmount) {
     this.refundAmount = refundAmount;
+  }
+
+  public String getRoomName() {
+    return roomName;
+  }
+
+  public void setRoomName(String roomName) {
+    this.roomName = roomName;
+  }
+
+  public String getSeatNumber() {
+    return seatNumber;
+  }
+
+  public void setSeatNumber(String seatNumber) {
+    this.seatNumber = seatNumber;
   }
 }

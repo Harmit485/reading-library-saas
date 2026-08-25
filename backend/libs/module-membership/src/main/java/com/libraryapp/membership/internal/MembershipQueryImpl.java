@@ -33,6 +33,7 @@ public class MembershipQueryImpl implements MembershipQuery {
   private final SubscriptionRepository subscriptions;
   private final SeatAllocationRepository allocations;
   private final WaitlistRepository waitlist;
+  private final com.libraryapp.library.api.LibraryQuery library;
   private final MongoTemplate mongoTemplate;
 
   public MembershipQueryImpl(
@@ -40,12 +41,14 @@ public class MembershipQueryImpl implements MembershipQuery {
       SubscriptionRepository subscriptions,
       SeatAllocationRepository allocations,
       WaitlistRepository waitlist,
-      MongoTemplate mongoTemplate) {
+      MongoTemplate mongoTemplate,
+      com.libraryapp.library.api.LibraryQuery library) {
     this.members = members;
     this.subscriptions = subscriptions;
     this.allocations = allocations;
     this.waitlist = waitlist;
     this.mongoTemplate = mongoTemplate;
+    this.library = library;
   }
 
   @Override
@@ -100,7 +103,13 @@ public class MembershipQueryImpl implements MembershipQuery {
             s -> {
               String name = members.findById(s.getMemberId()).map(Member::getFullName).orElse("");
               return new SubscriptionBillingView(
-                  s.getId(), s.getMemberId(), name, s.getPrice(), s.getStartDate());
+                  s.getId(),
+                  s.getMemberId(),
+                  name,
+                  s.getPrice(),
+                  s.getJoiningFee(),
+                  s.getSecurityDeposit(),
+                  s.getStartDate());
             })
         .toList();
   }
@@ -228,6 +237,99 @@ public class MembershipQueryImpl implements MembershipQuery {
     return s.getEndDate() != null
         && !s.getEndDate().isBefore(today)
         && !s.getEndDate().isAfter(today.plusDays(days));
+  }
+
+  @Override
+  public List<com.libraryapp.membership.api.SubscriptionLedgerView> subscriptionLedger(
+      String memberId) {
+    String tenant = TenantContext.require();
+    List<Subscription> subs =
+        memberId != null
+            ? subscriptions.findByTenantIdAndMemberId(tenant, memberId)
+            : subscriptions.findByTenantId(tenant);
+    return subs.stream()
+        .sorted(
+            java.util.Comparator.comparing(
+                Subscription::getStartDate,
+                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+        .map(
+            s ->
+                new com.libraryapp.membership.api.SubscriptionLedgerView(
+                    s.getId(),
+                    s.getMemberId(),
+                    s.getPlanName(),
+                    s.getStatus(),
+                    s.getStartDate(),
+                    s.getEndDate(),
+                    s.getDurationDays(),
+                    s.getPrice(),
+                    s.getJoiningFee(),
+                    s.getSecurityDeposit(),
+                    s.isSecurityDepositRefundable(),
+                    cancelledOn(s)))
+        .toList();
+  }
+
+  /**
+   * When a subscription stopped being usable. Newer cancellations record the date directly; for
+   * rows written before that field existed we fall back to when they were last touched, which is
+   * the cancellation for a CANCELLED subscription.
+   */
+  private java.time.LocalDate cancelledOn(Subscription s) {
+    if (!Subscription.CANCELLED.equals(s.getStatus())) {
+      return null;
+    }
+    if (s.getCancelledOn() != null) {
+      return s.getCancelledOn();
+    }
+    return s.getUpdatedAt() == null
+        ? null
+        : s.getUpdatedAt().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+  }
+
+  @Override
+  public List<com.libraryapp.membership.api.AllocationPeriodView> allocationHistory(
+      String memberId, String seatId) {
+    String tenant = TenantContext.require();
+    List<SeatAllocation> rows =
+        memberId != null
+            ? allocations.findByTenantIdAndMemberId(tenant, memberId)
+            : seatId != null ? allocations.findByTenantIdAndSeatId(tenant, seatId) : List.of();
+
+    Map<String, Member> memberCache = new LinkedHashMap<>();
+    return rows.stream()
+        .sorted(
+            java.util.Comparator.comparing(
+                    SeatAllocation::getCreatedAt,
+                    java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                .reversed())
+        .map(
+            a -> {
+              Member m =
+                  memberCache.computeIfAbsent(
+                      a.getMemberId(), id -> members.findById(id).orElse(null));
+              boolean current = SeatAllocation.ACTIVE.equals(a.getStatus());
+              // A released stint must have an end. Rows written before releasedAt was
+              // populated fall back to when they were last touched, which is the release.
+              java.time.Instant releasedAt =
+                  current ? null : a.getReleasedAt() != null ? a.getReleasedAt() : a.getUpdatedAt();
+              return new com.libraryapp.membership.api.AllocationPeriodView(
+                  a.getId(),
+                  a.getSubscriptionId(),
+                  a.getMemberId(),
+                  m != null ? m.getFullName() : null,
+                  m != null ? m.getMembershipId() : null,
+                  a.getSeatId(),
+                  library.seat(a.getSeatId()).map(sv -> sv.seatNumber()).orElse(null),
+                  a.getRoomId(),
+                  library.room(a.getRoomId()).map(rv -> rv.name()).orElse(null),
+                  a.getShiftId(),
+                  library.shift(a.getShiftId()).map(sv -> sv.name()).orElse(null),
+                  a.getCreatedAt(),
+                  releasedAt,
+                  current);
+            })
+        .toList();
   }
 
   private MemberView toView(Member m) {

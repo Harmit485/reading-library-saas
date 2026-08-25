@@ -2,6 +2,9 @@ package com.libraryapp.membership.internal;
 
 import com.libraryapp.events.DomainEventPublisher;
 import com.libraryapp.events.payload.MemberRegistered;
+import com.libraryapp.library.api.LibraryQuery;
+import com.libraryapp.library.api.RoomView;
+import com.libraryapp.library.api.SeatView;
 import com.libraryapp.platform.audit.AuditActions;
 import com.libraryapp.platform.audit.AuditService;
 import com.libraryapp.platform.common.ApiException;
@@ -42,6 +45,7 @@ public class MembershipService {
   private final SubscriptionRepository subscriptions;
   private final WaitlistRepository waitlist;
   private final MemberKycArtifactService kycArtifacts;
+  private final LibraryQuery library;
 
   public MembershipService(
       MemberRepository members,
@@ -52,7 +56,8 @@ public class MembershipService {
       AuditService audit,
       SubscriptionRepository subscriptions,
       WaitlistRepository waitlist,
-      MemberKycArtifactService kycArtifacts) {
+      MemberKycArtifactService kycArtifacts,
+      LibraryQuery library) {
     this.members = members;
     this.validator = validator;
     this.eventPublisher = eventPublisher;
@@ -62,6 +67,7 @@ public class MembershipService {
     this.subscriptions = subscriptions;
     this.waitlist = waitlist;
     this.kycArtifacts = kycArtifacts;
+    this.library = library;
   }
 
   public record ImportRowResult(int row, String status, String membershipId, String error) {}
@@ -143,17 +149,57 @@ public class MembershipService {
               WaitlistEntry.NOTIFIED.equals(candidate.getStatus()) ? candidate : existing);
     }
 
+    Map<String, String> seatByMember = seatLabelsForActive(subsByMember);
+
     return members.findAll().stream()
         .map(
             m ->
                 toListItem(
                     m,
                     subsByMember.getOrDefault(m.getId(), List.of()),
-                    waitingByMember.get(m.getId())))
+                    waitingByMember.get(m.getId()),
+                    seatByMember.get(m.getId())))
         .toList();
   }
 
-  private MemberListItem toListItem(Member m, List<Subscription> subs, WaitlistEntry waiting) {
+  /**
+   * Friendly "Room-Seat" label (e.g. {@code Hall A-12}) for each member's active subscription.
+   * Rooms and seat-number maps are resolved once per room to avoid a lookup per member.
+   */
+  private Map<String, String> seatLabelsForActive(Map<String, List<Subscription>> subsByMember) {
+    Map<String, String> roomNames = new HashMap<>();
+    Map<String, Map<String, String>> seatNumsByRoom = new HashMap<>();
+    Map<String, String> labels = new HashMap<>();
+    for (Map.Entry<String, List<Subscription>> e : subsByMember.entrySet()) {
+      Optional<Subscription> active =
+          e.getValue().stream().filter(s -> Subscription.ACTIVE.equals(s.getStatus())).findFirst();
+      if (active.isEmpty()) {
+        continue;
+      }
+      Subscription s = active.get();
+      if (s.getRoomId() == null || s.getSeatId() == null) {
+        continue;
+      }
+      String roomName =
+          roomNames.computeIfAbsent(
+              s.getRoomId(), rid -> library.room(rid).map(RoomView::name).orElse(null));
+      Map<String, String> seatNums =
+          seatNumsByRoom.computeIfAbsent(
+              s.getRoomId(),
+              rid ->
+                  library.seatsInRoom(rid).stream()
+                      .collect(Collectors.toMap(SeatView::id, SeatView::seatNumber, (a, b) -> a)));
+      String seatNum = seatNums.get(s.getSeatId());
+      if (seatNum == null) {
+        continue;
+      }
+      labels.put(e.getKey(), roomName != null ? roomName + "-" + seatNum : seatNum);
+    }
+    return labels;
+  }
+
+  private MemberListItem toListItem(
+      Member m, List<Subscription> subs, WaitlistEntry waiting, String currentSeat) {
     Optional<Subscription> active =
         subs.stream().filter(s -> Subscription.ACTIVE.equals(s.getStatus())).findFirst();
 
@@ -203,7 +249,8 @@ public class MembershipService {
         category,
         statusLabel,
         planName,
-        endDate);
+        endDate,
+        category.equals(MemberListItem.CURRENT) ? currentSeat : null);
   }
 
   // --- DPDP erasure (M10) -----------------------------------------------------

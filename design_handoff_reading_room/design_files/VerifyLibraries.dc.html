@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="verify" pageTitle="Verify libraries" hint-size="100%,100vh">
+<div style="max-width:1200px;margin:0 auto;padding:26px 30px 60px">
+  <div class="rise-in" style="margin-bottom:22px">
+    <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Super-admin</div>
+    <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Verify libraries</h1>
+    <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Compliance queue. Approve or reject each library’s submitted proofs.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px">
+    <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+      <div class="paper-grain rise-in" style="{{ t.animStyle }}position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:18px 20px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:hsl(var(--muted-foreground));margin-bottom:10px">{{ t.label }}</div>
+        <div class="font-serif tnum" style="font-size:30px;font-weight:600;color:{{ t.color }}">{{ t.value }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);overflow:hidden">
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:760px">
+        <thead><tr style="text-align:left"><th style="{{ th }}">Library</th><th style="{{ th }}">Owner</th><th style="{{ th }}">City</th><th style="{{ th }}">Submitted</th><th style="{{ th }}">Status</th><th style="{{ th }}"></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+            <tr style="border-top:1px solid hsl(var(--border))">
+              <td style="padding:13px 18px"><div style="display:flex;align-items:center;gap:11px"><span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:hsl(var(--accent));color:hsl(var(--primary))"><i data-lucide="library-big" style="width:16px;height:16px"></i></span><div><div style="font-size:13.5px;font-weight:600">{{ r.name }}</div><div class="tnum" style="font-size:12px;color:hsl(var(--muted-foreground))">{{ r.id }}</div></div></div></td>
+              <td style="padding:13px 18px;font-size:13px">{{ r.owner }}</td>
+              <td style="padding:13px 18px;font-size:13px;color:hsl(var(--muted-foreground))">{{ r.city }}</td>
+              <td style="padding:13px 18px;font-size:13px;color:hsl(var(--muted-foreground))" class="tnum">{{ r.submitted }}</td>
+              <td style="padding:13px 18px"><span style="{{ r.pill }}"><span style="{{ r.dot }}"></span>{{ r.status }}</span></td>
+              <td style="padding:13px 18px;text-align:right"><a href="ComplianceDetail.dc.html" class="ink-link" style="display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:hsl(var(--primary))">Review<i data-lucide="arrow-right" style="width:13px;height:13px"></i></a></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const data=[
+      {name:'Kutir Reading Room',id:'lib-042',owner:'Rohan Kulkarni',city:'Bengaluru',submitted:'20 Jul 2026',status:'Pending'},
+      {name:'Sanskriti Study Hall',id:'lib-041',owner:'Deepa Nair',city:'Chennai',submitted:'18 Jul 2026',status:'Verified'},
+      {name:'The Silent Table',id:'lib-040',owner:'Vishal Bhagat',city:'Pune',submitted:'17 Jul 2026',status:'Rejected'},
+      {name:'Prerana Library',id:'lib-039',owner:'Kavita Rao',city:'Hyderabad',submitted:'15 Jul 2026',status:'Verified'},
+      {name:'Ekagra Reads',id:'lib-038',owner:'Md. Farhan',city:'Mumbai',submitted:'12 Jul 2026',status:'Pending'},
+    ];
+    const pillFor=(st)=>{ const m={Pending:'--ochre',Verified:'--success',Rejected:'--destructive'}; const c=m[st]; return { pill:`display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(${c})/0.14);color:hsl(var(${c}))`, dot:`width:6px;height:6px;border-radius:50%;background:hsl(var(${c}))` }; };
+    const rows=data.map(r=>{ const p=pillFor(r.status); return {...r, pill:p.pill, dot:p.dot}; });
+    const c=(st)=>data.filter(r=>r.status===st).length;
+    const tiles=[
+      {label:'Pending review',value:c('Pending'),color:'hsl(var(--ochre))'},
+      {label:'Verified',value:c('Verified'),color:'hsl(var(--success))'},
+      {label:'Rejected',value:c('Rejected'),color:'hsl(var(--destructive))'},
+    ].map((t,i)=>({...t,animStyle:`animation-delay:${i*55}ms;`}));
+    return { rows, tiles, th:'padding:12px 18px;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:hsl(var(--muted-foreground));background:hsl(var(--muted)/0.5);' };
+  }
+}
+</script>
+</body>
+</html>

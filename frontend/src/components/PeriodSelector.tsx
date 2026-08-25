@@ -36,13 +36,17 @@ export function computeRange(p: PeriodState, allFrom?: string | null): { from?: 
       return { from: isoLocal(d), to: t, label: 'This week' };
     }
     case 'month': {
-      if (p.month === t.slice(0, 7)) {
-        return { label: 'This month' };
-      }
+      const isCurrent = p.month === t.slice(0, 7);
       const [y, mo] = p.month.split('-').map(Number);
       const first = `${p.month}-01`;
       const end = isoLocal(new Date(y, mo, 0)); // last day of month `mo`
-      const label = new Date(y, mo - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      const label = isCurrent
+        ? 'This month'
+        : new Date(y, mo - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+      // Always send an explicit range, including for the current month. Only the
+      // dashboard endpoint defaults to "this month" when the range is omitted —
+      // /api/expenses returns everything, so leaving it out showed all-time
+      // totals under a "This month" heading.
       // Clamp a partially-elapsed current month to today, but leave fully-future
       // months intact — clamping those would send from > to (a 400).
       return { from: first, to: end > t && first <= t ? t : end, label };
@@ -85,15 +89,13 @@ export default function PeriodSelector({
   const nowYear = new Date().getFullYear();
   const years = Array.from({ length: 6 }, (_, i) => nowYear - i);
   const segBtn = (active: boolean) =>
-    `rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-      active
-        ? 'bg-white/90 text-slate-900 shadow-sm dark:bg-white/15 dark:text-white'
-        : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100'
+    `rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition ${
+      active ? 'bg-card text-foreground shadow-paper' : 'text-muted-foreground hover:text-foreground'
     }`;
 
   return (
-    <div className="glass-panel flex flex-wrap items-center gap-2 p-2">
-      <div className="flex items-center gap-0.5 rounded-xl bg-white/40 p-0.5 dark:bg-white/5">
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-0.5 rounded-xl border border-border bg-muted p-0.5">
         {PRESETS.map((p) => (
           <button key={p.key} type="button" onClick={() => onChange({ ...value, preset: p.key })} className={segBtn(value.preset === p.key)}>
             {p.label}
@@ -127,21 +129,21 @@ export default function PeriodSelector({
       )}
 
       {value.preset === 'custom' && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
           <input
             type="date"
             value={value.from}
             max={value.to || undefined}
             onChange={(e) => onChange({ ...value, from: e.target.value })}
-            className="glass-input w-auto py-1.5 text-sm"
+            className="glass-input w-[8.5rem] py-1.5 text-sm"
           />
-          <span className="text-slate-400 dark:text-slate-500">→</span>
+          <span className="shrink-0 text-muted-foreground">→</span>
           <input
             type="date"
             value={value.to}
             min={value.from || undefined}
             onChange={(e) => onChange({ ...value, to: e.target.value })}
-            className="glass-input w-auto py-1.5 text-sm"
+            className="glass-input w-[8.5rem] py-1.5 text-sm"
           />
         </div>
       )}

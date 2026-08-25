@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Refuses to start in a non-dev environment if the super-admin bootstrap password is still the
- * shared dev default — mirrors {@code JwtSecretStartupGuard}, since a forgotten override here
- * would leave the platform's most privileged account behind a publicly-known password.
+ * shared dev default — mirrors {@code JwtSecretStartupGuard}, since a forgotten override here would
+ * leave the platform's most privileged account behind a publicly-known password.
  */
 @Component
 public class SuperAdminPasswordStartupGuard implements ApplicationRunner {

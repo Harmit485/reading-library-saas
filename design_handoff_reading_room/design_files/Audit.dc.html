@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="audit" pageTitle="Audit log" hint-size="100%,100vh">
+<div style="max-width:1200px;margin:0 auto;padding:26px 30px 60px">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+    <div class="rise-in">
+      <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">System</div>
+      <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Audit log</h1>
+      <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">An immutable trail of every action in your account.</p>
+    </div>
+    <button style="display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:11px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit" style-hover="background:hsl(var(--accent))"><i data-lucide="download" style="width:15px;height:15px"></i>Export CSV</button>
+  </div>
+
+  <div class="paper-grain rise-in" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid hsl(var(--border))">
+      <label style="display:flex;align-items:center;gap:9px;height:40px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));flex:1;min-width:220px;max-width:320px">
+        <i data-lucide="search" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>
+        <input value="{{ query }}" onInput="{{ onSearch }}" placeholder="Search actor, action, entity…" style="border:none;background:transparent;outline:none;font-size:13.5px;color:inherit;width:100%;font-family:inherit">
+      </label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:760px">
+        <thead><tr style="text-align:left"><th style="{{ th }}">Timestamp</th><th style="{{ th }}">Actor</th><th style="{{ th }}">Action</th><th style="{{ th }}">Entity</th><th style="{{ th }}">Details</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+            <tr style="border-top:1px solid hsl(var(--border))">
+              <td style="padding:13px 18px;font-size:13px;color:hsl(var(--muted-foreground))" class="tnum">{{ r.time }}</td>
+              <td style="padding:13px 18px;font-size:13px;font-weight:500">{{ r.actor }}</td>
+              <td style="padding:13px 18px"><span style="{{ r.actionStyle }}">{{ r.action }}</span></td>
+              <td style="padding:13px 18px;font-size:13px" class="tnum">{{ r.entity }}</td>
+              <td style="padding:13px 18px;font-size:13px;color:hsl(var(--muted-foreground))">{{ r.details }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { filter:'All', query:'' };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+  renderVals(){
+    const data=[
+      {time:'22 Jul 14:32',actor:'Rohan Kulkarni',action:'member.updated',entity:'KTR-0142',details:'Plan changed to Monthly · Morning',cat:'Member'},
+      {time:'22 Jul 13:10',actor:'Priya (staff)',action:'payment.recorded',entity:'KTR-0140',details:'₹2,600 via UPI',cat:'Payment'},
+      {time:'22 Jul 11:45',actor:'System',action:'reminder.sent',entity:'KTR-0139',details:'Expiry reminder via WhatsApp',cat:'System'},
+      {time:'22 Jul 09:22',actor:'Rohan Kulkarni',action:'seat.allocated',entity:'A-12',details:'Assigned to KTR-0142',cat:'Seat'},
+      {time:'21 Jul 19:04',actor:'Priya (staff)',action:'expense.added',entity:'X-021',details:'Rent ₹65,000',cat:'System'},
+      {time:'21 Jul 16:50',actor:'System',action:'kyc.viewed',entity:'KTR-0138',details:'Owner revealed ID proof',cat:'KYC'},
+      {time:'21 Jul 12:30',actor:'Rohan Kulkarni',action:'member.created',entity:'KTR-0142',details:'New member registered',cat:'Member'},
+      {time:'20 Jul 18:15',actor:'System',action:'seat.maintenance',entity:'B-06',details:'Marked for maintenance',cat:'Seat'},
+    ];
+    const styleFor=(cat)=>{ const m={Member:'--chart-1',Payment:'--success',Seat:'--chart-5',KYC:'--ochre',System:'--muted-foreground'}; const c=m[cat]; return `font-family:monospace;font-size:12px;font-weight:600;padding:3px 9px;border-radius:7px;background:hsl(var(${c})/0.12);color:hsl(var(${c}))`; };
+    const f=this.state.filter, q=this.state.query.toLowerCase();
+    const rows=data.filter(r=>(f==='All'||r.cat===f)&&(!q||r.actor.toLowerCase().includes(q)||r.action.toLowerCase().includes(q)||r.entity.toLowerCase().includes(q))).map(r=>({...r,actionStyle:styleFor(r.cat)}));
+    const chips=['All','Member','Payment','Seat','KYC','System'].map(lb=>({label:lb,onClick:()=>this.setState({filter:lb}),
+      style:`padding:7px 13px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;border:1px solid ${f===lb?'hsl(var(--primary))':'hsl(var(--border))'};background:${f===lb?'hsl(var(--primary)/0.10)':'hsl(var(--card))'};color:${f===lb?'hsl(var(--primary))':'hsl(var(--muted-foreground))'}`}));
+    return { rows, chips, query:this.state.query, onSearch:(e)=>this.setState({query:e.target.value}),
+      th:'padding:12px 18px;font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:hsl(var(--muted-foreground));background:hsl(var(--muted)/0.5);' };
+  }
+}
+</script>
+</body>
+</html>

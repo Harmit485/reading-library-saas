@@ -32,6 +32,15 @@ export type IconName =
   | 'check'
   | 'plus'
   | 'search'
+  | 'eye'
+  | 'eyeOff'
+  | 'trendingUp'
+  | 'trendingDown'
+  | 'arrowUpRight'
+  | 'arrowDownRight'
+  | 'wallet'
+  | 'alertCircle'
+  | 'receipt'
   | 'book';
 
 const PATHS: Record<IconName, JSX.Element> = {
@@ -83,9 +92,9 @@ const PATHS: Record<IconName, JSX.Element> = {
   ),
   dues: (
     <>
-      <path d="M6 3h9a3 3 0 0 1 0 6H6" />
-      <path d="M6 9v12M6 6h12M9 13l7 8" />
-      <path d="M6 13h5" />
+      <ellipse cx="12" cy="6" rx="7" ry="3" />
+      <path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6" />
+      <path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" />
     </>
   ),
   expenses: (
@@ -162,6 +171,53 @@ const PATHS: Record<IconName, JSX.Element> = {
     <>
       <circle cx="11" cy="11" r="7" />
       <path d="M21 21l-4.3-4.3" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 7 10 7a13.3 13.3 0 0 1-1.67 2.68" />
+      <path d="M6.6 6.6A13.3 13.3 0 0 0 2 12s3.5 7 10 7a9.1 9.1 0 0 0 3.4-.66" />
+      <path d="M14.12 14.12A3 3 0 1 1 9.88 9.88" />
+      <path d="M2 2l20 20" />
+    </>
+  ),
+  trendingUp: (
+    <>
+      <path d="M3 17l6-6 4 4 8-8" />
+      <path d="M17 7h4v4" />
+    </>
+  ),
+  arrowUpRight: <path d="M7 17L17 7M8 7h9v9" />,
+  arrowDownRight: <path d="M7 7l10 10M17 8v9H8" />,
+  trendingDown: (
+    <>
+      <path d="M3 7l6 6 4-4 8 8" />
+      <path d="M17 17h4v-4" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2" />
+      <path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1H6a3 3 0 0 1-3-3Z" />
+      <circle cx="16.5" cy="13.5" r="1" />
+    </>
+  ),
+  alertCircle: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v4.5M12 16h.01" />
+    </>
+  ),
+  receipt: (
+    <>
+      <path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5Z" />
+      <path d="M9 8h6M9 12h4" />
     </>
   ),
   book: (

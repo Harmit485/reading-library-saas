@@ -53,7 +53,12 @@ public class TenantSelfService {
         tenant.getId(),
         null,
         Map.of(
-            "name", name, "address", String.valueOf(address), "gstNumber", String.valueOf(gstNumber)),
+            "name",
+            name,
+            "address",
+            String.valueOf(address),
+            "gstNumber",
+            String.valueOf(gstNumber)),
         "Updated library details");
     return toSummary(tenant);
   }

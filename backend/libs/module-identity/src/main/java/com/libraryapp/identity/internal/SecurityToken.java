@@ -11,8 +11,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
  * underlying action (prove control of an email, then set a password) is identical, only the
  * downstream side-effect on {@link User#getStatus()} differs (see {@code PasswordResetService}).
  *
- * <p>Only a hash of the raw token is stored, same principle as password hashing: a Mongo dump
- * alone must not yield a usable link. Global document (not tenant-scoped) — mirrors {@link User}.
+ * <p>Only a hash of the raw token is stored, same principle as password hashing: a Mongo dump alone
+ * must not yield a usable link. Global document (not tenant-scoped) — mirrors {@link User}.
  */
 @Document("security_tokens")
 public class SecurityToken {

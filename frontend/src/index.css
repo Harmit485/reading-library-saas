@@ -2,106 +2,151 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+   "Reading Room" design system — editorial · paper & ink · calm focus.
+   Tokens adopted verbatim from the design handoff (design_handoff_reading_room/
+   design_files/theme.css) in shadcn `hsl(var(--token))` convention. Light lives
+   on :root, dark on :root.dark (the theme store toggles `.dark` on <html>).
+   ============================================================================ */
+
 :root {
   color-scheme: light;
+
+  --background: 42 40% 97%;
+  --foreground: 40 12% 13%;
+  --card: 40 40% 98%;
+  --card-foreground: 40 12% 13%;
+  --popover: 42 40% 98%;
+  --popover-foreground: 40 12% 13%;
+  --muted: 40 22% 93%;
+  --muted-foreground: 40 8% 38%;
+  --accent: 40 22% 90%;
+  --accent-foreground: 40 12% 13%;
+  --border: 38 22% 86%;
+  --input: 38 22% 84%;
+  --ring: 158 33% 27%;
+  --primary: 158 33% 27%;
+  --primary-foreground: 42 40% 97%;
+  --secondary: 40 22% 92%;
+  --secondary-foreground: 40 12% 13%;
+  --destructive: 0 42% 49%;
+  --destructive-foreground: 42 40% 97%;
+  --success: 148 28% 36%;
+  --warning: 35 55% 48%;
+  --ochre: 33 52% 50%;
+  --ochre-foreground: 40 20% 10%;
+  --chart-1: 158 33% 32%;
+  --chart-2: 33 52% 50%;
+  --chart-3: 40 12% 25%;
+  --chart-4: 20 35% 48%;
+  --chart-5: 210 18% 42%;
+  --sidebar: 42 32% 95%;
+  --sidebar-foreground: 40 12% 18%;
+  --sidebar-primary: 158 33% 27%;
+  --sidebar-border: 38 22% 84%;
+
+  --radius: 0.875rem;
+  --shadow-paper: 0 1px 2px hsl(40 20% 20% / 0.04), 0 8px 24px -14px hsl(40 25% 15% / 0.10);
+  --shadow-paper-lg: 0 2px 4px hsl(40 20% 20% / 0.05), 0 20px 40px -20px hsl(40 25% 15% / 0.16);
 }
+
 :root.dark {
   color-scheme: dark;
+
+  --background: 40 20% 7%;
+  --foreground: 40 25% 89%;
+  --card: 40 18% 10%;
+  --card-foreground: 40 25% 89%;
+  --popover: 40 18% 11%;
+  --popover-foreground: 40 25% 89%;
+  --muted: 40 12% 15%;
+  --muted-foreground: 40 10% 62%;
+  --accent: 40 12% 17%;
+  --accent-foreground: 40 25% 89%;
+  --border: 40 10% 20%;
+  --input: 40 10% 22%;
+  --ring: 158 32% 55%;
+  --primary: 158 32% 52%;
+  --primary-foreground: 40 20% 8%;
+  --secondary: 40 12% 15%;
+  --secondary-foreground: 40 25% 89%;
+  --destructive: 0 45% 58%;
+  --destructive-foreground: 42 40% 97%;
+  --success: 148 30% 55%;
+  --warning: 35 60% 60%;
+  --ochre: 33 60% 62%;
+  --ochre-foreground: 40 20% 8%;
+  --chart-1: 158 32% 55%;
+  --chart-2: 33 60% 62%;
+  --chart-3: 40 20% 78%;
+  --chart-4: 20 45% 60%;
+  --chart-5: 210 25% 62%;
+  --sidebar: 40 20% 8%;
+  --sidebar-foreground: 40 22% 85%;
+  --sidebar-primary: 158 32% 55%;
+  --sidebar-border: 40 10% 18%;
+
+  --shadow-paper: 0 1px 2px hsl(0 0% 0% / 0.4), 0 12px 32px -16px hsl(0 0% 0% / 0.55);
+  --shadow-paper-lg: 0 2px 4px hsl(0 0% 0% / 0.5), 0 28px 48px -24px hsl(0 0% 0% / 0.7);
 }
 
 /* ---------- Typography ---------- */
 body {
-  @apply text-slate-700 antialiased dark:text-slate-300;
+  @apply antialiased;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
   font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-feature-settings: 'cv02', 'cv03', 'cv11';
+  font-feature-settings: 'cv02', 'cv03', 'cv11', 'ss01';
   min-height: 100vh;
+  transition: background-color 400ms ease, color 400ms ease;
 }
-.font-display {
+/* Fraunces for display / wordmark / big numbers. Both aliases resolve to it. */
+.font-display,
+.font-serif {
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
   font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Layered, softly drifting background ---------- */
-body {
-  background:
-    radial-gradient(1100px 560px at 8% -12%, rgba(129, 140, 248, 0.20), transparent 60%),
-    radial-gradient(900px 480px at 102% 4%, rgba(45, 212, 191, 0.16), transparent 55%),
-    radial-gradient(820px 560px at 52% 118%, rgba(244, 114, 182, 0.13), transparent 55%),
-    linear-gradient(180deg, #f7f8fc 0%, #eef1f7 100%);
-  background-attachment: fixed;
-}
-:root.dark body {
-  background:
-    radial-gradient(1100px 560px at 8% -12%, rgba(79, 70, 229, 0.18), transparent 60%),
-    radial-gradient(900px 480px at 102% 4%, rgba(13, 148, 136, 0.12), transparent 55%),
-    radial-gradient(820px 560px at 52% 118%, rgba(190, 24, 93, 0.12), transparent 55%),
-    linear-gradient(180deg, #0b1120 0%, #080b16 100%);
-  background-attachment: fixed;
-}
-
-/* Two blurred colour orbs that drift very slowly behind the glass. */
-body::before,
-body::after {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  border-radius: 9999px;
-  filter: blur(90px);
+/* Barely-there warm paper grain. Global overlay via the .grain element in
+   index.html; .paper-grain is the per-surface variant (sidebar, login panel). */
+.grain,
+.paper-grain::before {
   pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.32;
+  mix-blend-mode: multiply;
 }
-body::before {
-  width: 640px;
-  height: 640px;
-  left: -12%;
-  top: -18%;
-  background: radial-gradient(closest-side, rgba(129, 140, 248, 0.35), transparent 70%);
-  animation: drift-a 34s ease-in-out infinite alternate;
-}
-body::after {
-  width: 560px;
-  height: 560px;
-  right: -10%;
-  top: 26%;
-  background: radial-gradient(closest-side, rgba(45, 212, 191, 0.26), transparent 70%);
-  animation: drift-b 44s ease-in-out infinite alternate;
-}
-:root.dark body::before {
-  background: radial-gradient(closest-side, rgba(99, 102, 241, 0.28), transparent 70%);
-}
-:root.dark body::after {
-  background: radial-gradient(closest-side, rgba(20, 184, 166, 0.16), transparent 70%);
-}
-@keyframes drift-a {
-  to {
-    transform: translate(70px, 50px) scale(1.12);
-  }
-}
-@keyframes drift-b {
-  to {
-    transform: translate(-60px, -70px) scale(1.08);
-  }
-}
-
-/* Film grain overlay (mounted once in index.html). */
 .grain {
   position: fixed;
   inset: 0;
   z-index: 80;
-  pointer-events: none;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-:root.dark .grain {
-  opacity: 0.05;
+.paper-grain {
+  position: relative;
+}
+.paper-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+:root.dark .grain,
+:root.dark .paper-grain::before {
+  opacity: 0.28;
+  mix-blend-mode: screen;
 }
 
 /* ---------- Global finishing touches ---------- */
 ::selection {
-  background: rgb(99 102 241 / 0.22);
+  background: hsl(var(--primary) / 0.2);
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+  scrollbar-color: hsl(var(--foreground) / 0.25) transparent;
 }
 ::-webkit-scrollbar {
   width: 8px;
@@ -109,13 +154,8 @@ body::after {
 }
 ::-webkit-scrollbar-thumb {
   border-radius: 8px;
-  background: rgba(100, 116, 139, 0.3);
+  background: hsl(var(--foreground) / 0.2);
 }
-:root.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-}
-
-/* Hide the native scrollbar; ScrollArea draws its own modern thumb on top. */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -123,61 +163,46 @@ body::after {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-
 :focus-visible {
-  outline: 2px solid rgb(99 102 241 / 0.55);
+  outline: 2px solid hsl(var(--ring) / 0.6);
   outline-offset: 2px;
 }
 
-/* ---------- Motion ---------- */
+/* ---------- Motion ----------
+   Existing app keyframes (rise/page-in/shimmer-slide/pulse-soft/marquee-right)
+   are preserved so current usages keep working; the handoff's `rise-in` /
+   `pulse-dot` names are added alongside. */
 @keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
 }
 @keyframes shimmer-slide {
-  100% {
-    transform: translateX(100%);
-  }
+  100% { transform: translateX(100%); }
 }
 @keyframes pulse-soft {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.82);
-  }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(0.82); }
 }
-/* Continuous rightward-drifting photo strip (public page gallery). The track renders its
-   items twice back to back; animating from -50% to 0 moves the whole strip rightward and
-   the duplicate copy lines up exactly where the first started, so the loop is seamless. */
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.6); opacity: 0.35; }
+}
 @keyframes marquee-right {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
 }
 
+.rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
 .animate-page {
   animation: page-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -203,6 +228,9 @@ body::after {
 .animate-pulse-soft {
   animation: pulse-soft 2.4s ease-in-out infinite;
 }
+.animate-pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
 .animate-marquee-right {
   animation: marquee-right 34s linear infinite;
 }
@@ -221,140 +249,158 @@ body::after {
 }
 
 @layer components {
-  /* Frosted glass surface with a crisp top light-edge. Dark overrides live in
-     explicit `:root.dark .x` rules below because @apply-ing `dark:` variants
-     into component classes doesn't reliably win specificity. */
+  /* Tactile "paper" surface: solid warm card, hairline border, soft warm shadow. */
   .glass-panel {
-    @apply rounded-2xl border border-white/50 bg-white/55
-           shadow-[0_8px_32px_rgba(2,6,23,0.10),inset_0_1px_0_rgba(255,255,255,0.75)]
-           backdrop-blur-xl backdrop-saturate-150;
+    @apply rounded-2xl border;
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-paper);
   }
   .glass-soft {
-    @apply rounded-2xl border border-white/40 bg-white/40 backdrop-blur-md;
+    @apply rounded-2xl border;
+    background-color: hsl(var(--card) / 0.55);
+    border-color: hsl(var(--border) / 0.7);
   }
   .glass-tile {
-    @apply rounded-xl bg-white/40;
+    @apply rounded-xl;
+    background-color: hsl(var(--muted));
   }
 
-  /* Gentle lift on hover for interactive cards. */
   .hover-lift {
-    @apply transition-all duration-300 hover:-translate-y-0.5
-           hover:shadow-[0_18px_44px_rgba(2,6,23,0.14),inset_0_1px_0_rgba(255,255,255,0.75)];
+    @apply transition-all duration-300;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-paper-lg);
   }
 
   .glass-input {
-    @apply w-full rounded-xl border border-white/60 bg-white/50 px-3 py-2 text-sm text-slate-700 shadow-inner outline-none backdrop-blur transition
-           placeholder:text-slate-400 focus:border-indigo-300/70 focus:bg-white/75 focus:ring-2 focus:ring-indigo-200/50;
+    @apply w-full rounded-xl border px-3 py-2 text-sm outline-none transition;
+    background-color: hsl(var(--background));
+    border-color: hsl(var(--input));
+    color: hsl(var(--foreground));
+  }
+  .glass-input::placeholder {
+    color: hsl(var(--muted-foreground));
+  }
+  .glass-input:focus {
+    border-color: hsl(var(--ring) / 0.6);
+    box-shadow: 0 0 0 3px hsl(var(--ring) / 0.14);
   }
 
   .glass-btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-white/50 px-3 py-2 text-sm font-medium text-slate-600 backdrop-blur transition
-           hover:bg-white/80 hover:shadow-md active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-medium transition
+           active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+    color: hsl(var(--foreground) / 0.82);
+  }
+  .glass-btn:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 px-4 py-2 text-sm font-medium text-white
-           shadow-lg shadow-indigo-500/25 transition-all duration-200 hover:-translate-y-px hover:from-indigo-400 hover:to-indigo-600 hover:shadow-xl hover:shadow-indigo-500/30
-           active:scale-[0.98] active:translate-y-0 disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium
+           transition-all duration-200 active:scale-[0.98] active:translate-y-0 disabled:opacity-50 disabled:active:scale-100;
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 6px 16px -6px hsl(var(--primary) / 0.5);
+  }
+  .btn-primary:hover {
+    background-color: hsl(var(--primary) / 0.92);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px hsl(var(--primary) / 0.55);
+  }
+
+  /* Animated ink underline for links — sweeps in on hover. */
+  .ink-link,
+  .ink-underline {
+    position: relative;
+  }
+  .ink-link::after,
+  .ink-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1.5px;
+    width: 0;
+    background: currentColor;
+    transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .ink-link:hover::after,
+  .ink-underline:hover::after {
+    width: 100%;
   }
 
   .label {
-    @apply mb-1 block text-sm font-medium text-slate-600;
+    @apply mb-1 block text-sm font-medium;
+    color: hsl(var(--foreground) / 0.72);
   }
   .field-error {
-    @apply mt-1 text-xs text-rose-500;
+    @apply mt-1 text-xs;
+    color: hsl(var(--destructive));
   }
 
   .page-title {
-    @apply font-display text-[26px] font-semibold leading-tight tracking-tight text-slate-800;
+    @apply font-display text-[26px] font-semibold leading-tight tracking-tight;
+    color: hsl(var(--foreground));
   }
   .page-subtitle {
-    @apply mt-1 text-sm text-slate-500;
+    @apply mt-1 text-sm;
+    color: hsl(var(--muted-foreground));
   }
   .section-title {
-    @apply text-sm font-medium text-slate-700;
+    @apply text-sm font-medium;
+    color: hsl(var(--foreground) / 0.85);
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-md border border-white/60 bg-white/50 px-1.5 py-0.5 text-[11px] text-slate-500;
+    @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px];
+    background-color: hsl(var(--muted));
+    border-color: hsl(var(--border));
+    color: hsl(var(--muted-foreground));
   }
 
   /* --- sidebar --- */
   .side-link {
-    @apply relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-500 transition hover:bg-white/60 hover:text-slate-800;
+    @apply relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-medium transition;
+    color: hsl(var(--sidebar-foreground));
+  }
+  .side-link:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--foreground));
   }
   .side-link-active {
-    @apply bg-white/70 text-slate-900 shadow-sm ring-1 ring-white/60;
+    background-color: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+    font-weight: 600;
   }
-  /* Small gradient indicator on the active nav item. */
+  /* Signature ochre "bookmark" tab on the active nav item — notched ribbon. */
   .side-link-active::before {
     content: '';
-    @apply absolute left-1 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-gradient-to-b from-indigo-400 to-indigo-600;
+    position: absolute;
+    left: -6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 22px;
+    background-color: hsl(var(--ochre));
+    border-radius: 0 3px 3px 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 45% 50%);
+    transition: top 0.3s;
   }
 
   /* Shimmer skeleton. */
   .skeleton {
-    @apply relative overflow-hidden rounded-lg bg-slate-200/70;
+    @apply relative overflow-hidden rounded-lg;
+    background-color: hsl(var(--muted));
   }
   .skeleton::after {
     content: '';
-    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/60 to-transparent;
+    @apply absolute inset-0 -translate-x-full;
+    background-image: linear-gradient(90deg, transparent, hsl(var(--accent)), transparent);
     animation: shimmer-slide 1.6s infinite;
   }
-}
-
-/* ---- Dark-theme overrides for the component classes above ----
-   Flat selectors (no CSS nesting plugin in this project). `.dark .x` beats the
-   base `.x` on specificity, so these win in dark mode. */
-:root.dark .glass-panel {
-  @apply border-white/10 bg-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)];
-}
-:root.dark .hover-lift {
-  @apply hover:shadow-[0_18px_44px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.07)];
-}
-:root.dark .glass-soft {
-  @apply border-white/10 bg-white/5;
-}
-:root.dark .glass-tile {
-  @apply bg-white/5;
-}
-:root.dark .glass-input {
-  @apply border-white/10 bg-white/5 text-slate-100 placeholder:text-slate-500
-         focus:border-indigo-400/50 focus:bg-white/10 focus:ring-indigo-500/25;
-}
-:root.dark .glass-btn {
-  @apply border-white/10 bg-white/5 text-slate-300 hover:bg-white/10;
-}
-:root.dark .btn-primary {
-  @apply shadow-indigo-900/40;
-}
-:root.dark .label {
-  @apply text-slate-400;
-}
-:root.dark .field-error {
-  @apply text-rose-400;
-}
-:root.dark .page-title {
-  @apply text-slate-100;
-}
-:root.dark .page-subtitle {
-  @apply text-slate-400;
-}
-:root.dark .section-title {
-  @apply text-slate-200;
-}
-:root.dark .chip {
-  @apply border-white/10 bg-white/5 text-slate-400;
-}
-:root.dark .side-link {
-  @apply text-slate-400 hover:bg-white/10 hover:text-slate-100;
-}
-:root.dark .side-link-active {
-  @apply bg-white/10 text-white ring-white/10;
-}
-:root.dark .skeleton {
-  @apply bg-white/10;
-}
-:root.dark .skeleton::after {
-  @apply via-white/10;
 }

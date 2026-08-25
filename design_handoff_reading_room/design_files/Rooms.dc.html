@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+</helmet>
+<dc-import name="components/AppShell" active="rooms" pageTitle="Rooms & Seats" hint-size="100%,100vh">
+<div style="max-width:1180px;margin:0 auto;padding:26px 30px 60px">
+
+  <sc-if value="{{ listView }}" hint-placeholder-val="{{ true }}">
+    <div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:26px">
+        <div class="rise-in">
+          <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Library</div>
+          <h1 class="font-serif" style="margin:0;font-size:29px;font-weight:600;letter-spacing:-0.02em">Rooms &amp; seats</h1>
+          <p style="margin:7px 0 0;font-size:14px;color:hsl(var(--muted-foreground))">Every physical hall in the library. Click a room to open its seat map.</p>
+        </div>
+        <button onClick="{{ openAdd }}" style="display:flex;align-items:center;gap:8px;padding:11px 16px;border:none;border-radius:11px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit" style-hover="background:hsl(var(--primary)/0.92)"><i data-lucide="plus" style="width:16px;height:16px"></i>Add room</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+        <sc-for list="{{ rooms }}" as="r" hint-placeholder-count="4">
+          <button onClick="{{ r.open }}" class="paper-grain rise-in" style="{{ r.animStyle }}position:relative;text-align:left;cursor:pointer;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:20px;font-family:inherit;color:inherit;transition:transform .2s,box-shadow .2s" style-hover="transform:translateY(-3px);box-shadow:var(--shadow-paper-lg)">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px">
+              <div style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:hsl(var(--accent));color:hsl(var(--primary))"><i data-lucide="door-open" style="width:20px;height:20px"></i></div>
+              <span style="{{ r.genderStyle }}">{{ r.gender }}</span>
+            </div>
+            <div class="font-serif" style="font-size:19px;font-weight:600;margin-bottom:3px">{{ r.name }}</div>
+            <div style="font-size:12.5px;color:hsl(var(--muted-foreground));margin-bottom:18px">{{ r.dims }}</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:hsl(var(--muted-foreground));margin-bottom:7px"><span>Occupancy</span><span class="font-serif tnum" style="font-size:16px;font-weight:600;color:hsl(var(--foreground))">{{ r.occ }} / {{ r.total }}</span></div>
+            <div style="height:8px;border-radius:5px;background:hsl(var(--muted));overflow:hidden"><div style="{{ r.barStyle }}"></div></div>
+            <div class="tnum" style="text-align:right;font-size:11.5px;color:hsl(var(--muted-foreground));margin-top:6px">{{ r.pct }}% full</div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ mapView }}" hint-placeholder-val="{{ false }}">
+    <div class="rise-in">
+      <button onClick="{{ back }}" style="display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:hsl(var(--muted-foreground));font-family:inherit;margin-bottom:16px" style-hover="color:hsl(var(--foreground))"><i data-lucide="arrow-left" style="width:15px;height:15px"></i>All rooms</button>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px">
+        <div>
+          <div style="font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:hsl(var(--ochre));font-weight:600;margin-bottom:8px">Seat map</div>
+          <h1 class="font-serif" style="margin:0;font-size:27px;font-weight:600;letter-spacing:-0.02em">{{ activeName }}</h1>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:8px"><span style="{{ l.dot }}"></span><span style="font-size:12.5px;color:hsl(var(--muted-foreground))">{{ l.label }}</span><span class="tnum" style="font-size:13px;font-weight:600">{{ l.count }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+      <div class="paper-grain" style="position:relative;background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper);padding:26px">
+        <div style="{{ gridStyle }}">
+          <sc-for list="{{ seats }}" as="s" hint-placeholder-count="48">
+            <button onClick="{{ s.click }}" onMouseEnter="{{ s.enter }}" onMouseLeave="{{ leave }}" style="{{ s.style }}">
+              <sc-if value="{{ s.occupied }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse-dot 1.8s ease-in-out infinite"></span></sc-if>
+              {{ s.label }}
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+<sc-if value="{{ hover }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ tipStyle }}">{{ tipText }}</div>
+</sc-if>
+
+<sc-if value="{{ seatPop }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closePop }}" style="position:fixed;inset:0;background:hsl(40 20% 5%/0.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:80;animation:fade-in .2s both">
+    <div onClick="{{ stop }}" class="paper-grain" style="position:relative;width:100%;max-width:360px;background:hsl(var(--popover));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);padding:24px;animation:rise-in .28s both">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div><div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:hsl(var(--muted-foreground))">Seat</div><div class="font-serif" style="font-size:22px;font-weight:600">{{ popLabel }}</div></div>
+        <span style="{{ popStatusStyle }}">{{ popStatus }}</span>
+      </div>
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Status</label>
+      <select style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit;margin-bottom:18px">
+        <option>Free</option><option>Occupied</option><option>Maintenance</option><option>Inactive</option>
+      </select>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px">
+        <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+          <label onClick="{{ t.click }}" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;user-select:none"><span style="display:flex;align-items:center;gap:9px"><i data-lucide="{{ t.icon }}" style="width:16px;height:16px;color:hsl(var(--muted-foreground))"></i>{{ t.label }}</span><span style="{{ t.track }}"><span style="{{ t.knob }}"></span></span></label>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closePop }}" style="padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit">Cancel</button>
+        <button onClick="{{ closePop }}" style="padding:10px 16px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit">Save seat</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeAdd }}" style="position:fixed;inset:0;background:hsl(40 20% 5%/0.5);display:flex;align-items:center;justify-content:center;padding:24px;z-index:80;animation:fade-in .2s both">
+    <div onClick="{{ stop }}" class="paper-grain" style="position:relative;width:100%;max-width:420px;background:hsl(var(--popover));border:1px solid hsl(var(--border));border-radius:var(--radius);box-shadow:var(--shadow-paper-lg);padding:26px;animation:rise-in .3s both">
+      <h2 class="font-serif" style="margin:0 0 4px;font-size:21px;font-weight:600">Add a room</h2>
+      <p style="margin:0 0 22px;font-size:13.5px;color:hsl(var(--muted-foreground))">Rooms hold a grid of seats.</p>
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Room name</label>
+      <input placeholder="e.g. Terrace hall" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit;margin-bottom:16px">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:8px">Gender policy</label>
+      <div style="display:flex;gap:6px;margin-bottom:16px">
+        <sc-for list="{{ genderChips }}" as="g" hint-placeholder-count="3"><span style="{{ g.style }}">{{ g.label }}</span></sc-for>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:24px">
+        <div style="flex:1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Rows</label><input type="number" value="6" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+        <div style="flex:1"><label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Columns</label><input type="number" value="8" style="width:100%;height:42px;padding:0 13px;border:1px solid hsl(var(--input));border-radius:10px;background:hsl(var(--background));font-size:14px;color:inherit;font-family:inherit"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onClick="{{ closeAdd }}" style="padding:10px 16px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;color:inherit;font-family:inherit">Cancel</button>
+        <button onClick="{{ closeAdd }}" style="padding:10px 16px;border:none;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit">Create room</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { room:null, seatPop:null, hover:null, addOpen:false, gender:'Any', extras:{window:true,plug:true,locker:false} };
+  componentDidMount(){ const d=(localStorage.getItem('rr-theme')||'light')==='dark'; document.documentElement.classList.toggle('dark',d); this.icons(); }
+  componentDidUpdate(){ this.icons(); }
+  icons(){ try{ if(window.lucide) window.lucide.createIcons(); }catch(e){} }
+
+  roomDefs(){
+    return [
+      {id:'main',name:'Main hall',gender:'Any',rows:6,cols:8},
+      {id:'ladies',name:'Ladies hall',gender:'Ladies',rows:4,cols:6},
+      {id:'zone',name:'24×7 zone',gender:'Any',rows:4,cols:5},
+      {id:'silent',name:'Silent cabin',gender:'Gents',rows:2,cols:6},
+    ];
+  }
+  names(){ return ['Aarav Iyer','Priya Menon','Rahul Deshpande','Sneha Kulkarni','Vikram Reddy','Ananya Sharma','Karthik Subramanian','Nikita Joshi','Farhan Ahmed','Divya Nair','Aditya Rao','Meera Pillai','Rohan Bhat','Ishita Ghosh','Sanjay Rao','Kavya Krishnan']; }
+
+  seatsFor(def){
+    const letters='ABCDEFGH';
+    const arr=[];
+    for(let r=0;r<def.rows;r++){ for(let c=0;c<def.cols;c++){
+      const i=r*def.cols+c; const h=(i*37+7)%100;
+      let status = h<58?'occupied' : h<80?'free' : h<90?'maintenance':'inactive';
+      const label=letters[r]+String(c+1).padStart(2,'0');
+      arr.push({ label, status, occupant: status==='occupied'? this.names()[i%16] : null });
+    }}
+    return arr;
+  }
+
+  renderVals(){
+    const defs=this.roomDefs();
+    const genderStyleFor=(g)=>{ const c = g==='Ladies'?'--ochre': g==='Gents'?'--chart-5':'--primary'; return `font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(${c})/0.13);color:hsl(var(${c}))`; };
+    const rooms=defs.map((r,i)=>{
+      const seats=this.seatsFor(r); const total=seats.length; const occ=seats.filter(s=>s.status==='occupied').length;
+      const pct=Math.round(occ/total*100);
+      return { ...r, dims:`${r.rows} × ${r.cols} · ${total} seats`, occ, total, pct, gender:r.gender,
+        genderStyle:genderStyleFor(r.gender), animStyle:`animation-delay:${i*55}ms;`,
+        barStyle:`height:100%;width:${pct}%;background:hsl(var(--chart-1));border-radius:5px`,
+        open:()=>this.setState({room:r.id}) };
+    });
+
+    let seats=[], legend=[], activeName='', gridStyle='';
+    const active = defs.find(d=>d.id===this.state.room);
+    if(active){
+      activeName=active.name;
+      const raw=this.seatsFor(active);
+      const counts={free:0,occupied:0,maintenance:0,inactive:0};
+      raw.forEach(s=>counts[s.status]++);
+      const seatBase='position:relative;display:flex;align-items:center;justify-content:center;height:56px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .12s;border:1px solid transparent;';
+      const styleFor=(st)=>{
+        if(st==='free') return seatBase+'background:hsl(var(--success)/0.14);border-color:hsl(var(--success)/0.35);color:hsl(var(--success))';
+        if(st==='occupied') return seatBase+'background:hsl(var(--primary));color:hsl(var(--primary-foreground))';
+        if(st==='maintenance') return seatBase+'background:hsl(var(--warning)/0.18);border-color:hsl(var(--warning)/0.4);color:hsl(var(--warning))';
+        return seatBase+'background:hsl(var(--muted));color:hsl(var(--muted-foreground))';
+      };
+      seats=raw.map(s=>({ ...s, occupied:s.status==='occupied', style:styleFor(s.status),
+        click:()=>this.setState({seatPop:s, hover:null}),
+        enter:(e)=>this.setState({hover:{ text: s.occupant? `${s.label} · ${s.occupant}` : `${s.label} · ${s.status}`, x:e.clientX, y:e.clientY }}) }));
+      const legendDefs=[['Free','--success','free'],['Occupied','--primary','occupied'],['Maintenance','--warning','maintenance'],['Inactive','--muted-foreground','inactive']];
+      legend=legendDefs.map(([label,c,k])=>({ label, count:counts[k], dot:`width:12px;height:12px;border-radius:4px;background:hsl(var(${c}))` }));
+      gridStyle=`display:grid;grid-template-columns:repeat(${active.cols},1fr);gap:10px`;
+    }
+
+    const sp=this.state.seatPop;
+    const popStatusStyleFor=(st)=>{ const c= st==='free'?'--success':st==='occupied'?'--primary':st==='maintenance'?'--warning':'--muted-foreground'; return `font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:hsl(var(${c})/0.14);color:hsl(var(${c}));text-transform:capitalize`; };
+    const toggleExtra=(k)=>this.setState(st=>({extras:{...st.extras,[k]:!st.extras[k]}}));
+    const toggleDefs=[['window','Window seat','panel-top'],['plug','Power socket','plug'],['locker','Locker attached','lock']];
+    const toggles=toggleDefs.map(([k,label,icon])=>{ const on=this.state.extras[k];
+      return { label, icon, click:()=>toggleExtra(k),
+        track:`position:relative;width:40px;height:23px;border-radius:20px;flex-shrink:0;background:${on?'hsl(var(--primary))':'hsl(var(--muted))'};transition:background .2s`,
+        knob:`position:absolute;top:2.5px;left:${on?'19px':'2.5px'};width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s` }; });
+
+    const genderChips=['Any','Ladies','Gents'].map(g=>({ label:g, onClick:()=>this.setState({gender:g}),
+      style:`cursor:pointer;padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;border:1px solid ${this.state.gender===g?'hsl(var(--primary))':'hsl(var(--input))'};background:${this.state.gender===g?'hsl(var(--primary)/0.10)':'transparent'};color:${this.state.gender===g?'hsl(var(--primary))':'hsl(var(--muted-foreground))'}` }));
+
+    const h=this.state.hover;
+    return {
+      listView: !this.state.room, mapView: !!this.state.room,
+      rooms, seats, legend, activeName, gridStyle,
+      back:()=>this.setState({room:null}), openAdd:()=>this.setState({addOpen:true}), closeAdd:()=>this.setState({addOpen:false}),
+      hover: !!h, tipText: h?h.text:'', tipStyle: h?`position:fixed;left:${h.x+14}px;top:${h.y-10}px;z-index:90;padding:6px 11px;border-radius:8px;background:hsl(var(--popover));border:1px solid hsl(var(--border));box-shadow:var(--shadow-paper);font-size:12.5px;font-weight:500;pointer-events:none;white-space:nowrap`:'display:none',
+      leave:()=>this.setState({hover:null}),
+      seatPop: !!sp, popLabel: sp?sp.label:'', popStatus: sp?sp.status:'', popStatusStyle: sp?popStatusStyleFor(sp.status):'',
+      toggles, closePop:()=>this.setState({seatPop:null}), stop:(e)=>e.stopPropagation(),
+      addOpen:this.state.addOpen, genderChips,
+    };
+  }
+}
+</script>
+</body>
+</html>
