@@ -9,6 +9,23 @@ Every tenant-variable rule is configurable, not hardcoded.
 > Spring Boot services, `./gradlew build` green). Business logic (auth, field
 > config, event flows) is being layered in now. See [DECISIONS.md](DECISIONS.md).
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/login.png" alt="Sign-in page"></td>
+<td width="50%"><img src="docs/screenshots/dashboard.png" alt="Owner dashboard"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/members.png" alt="Members list"></td>
+<td width="50%"><img src="docs/screenshots/rooms.png" alt="Room seat map"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/dues.png" alt="Outstanding dues"></td>
+<td width="50%"><img src="docs/screenshots/plans.png" alt="Membership plans"></td>
+</tr>
+</table>
+
 ## Architecture in one line
 
 Event-driven, right-sized split: a transactional **core** service + decoupled
@@ -86,7 +103,8 @@ cd backend && ./gradlew build # compiles all services, runs ArchUnit checks
 ```
 </details>
 
-Backing services:
+Backing services (default local ports — see `docker-compose.yml` if you've
+remapped any to avoid collisions with other services on your machine):
 - MongoDB → `localhost:27017` (databases: `libraryapp_core`, `_notifications`, `_analytics`)
 - Redis → `localhost:6379`
 - Redpanda (Kafka API) → `localhost:9092`; console UI → `localhost:8090`
